@@ -65,10 +65,10 @@ def test_deploy_content_title_and_properties_in_one_commit_and_push(
     (["--prop-set-string", "label=true"], {"channel": "stable", "label": "true"}),
     (["--prop-delete", "channel"], {}),
     (["--prop-set-all", '{"supported":false}'], {"supported": False}),
-    (["--prop-delete-all"], {}),
+    (["--prop-delete-all"], None),
 ])
 def test_deploy_property_operations(
-    git_repo: Path, built_site: Path, options: list[str], expected: dict,
+    git_repo: Path, built_site: Path, options: list[str], expected,
 ) -> None:
     assert main(["deploy", "1.0", "--site-dir", str(built_site), *options]) == 0
     assert _record(git_repo, "1.0")["properties"] == expected
@@ -101,9 +101,10 @@ def test_deploy_metadata_under_a_prefix(git_repo: Path, built_site: Path) -> Non
 
 @pytest.mark.parametrize("options", [
     ["--prop-set", "hidden=invalid-json"],
-    ["--prop-set-all", "[]"],
-    ["--prop-delete", "missing"],
-    ["--prop-set", "hidden=true", "--prop-delete", "missing"],
+    ["--prop-set", 'label="a\tb"'],
+    ["--prop-set-all", "{invalid}"],
+    ["--prop-delete", "channel.missing"],
+    ["--prop-set", "hidden=true", "--prop-delete", "channel.missing"],
 ])
 def test_failed_deployment_metadata_changes_nothing_and_does_not_push(
     git_repo: Path, built_site: Path, monkeypatch, options: list[str],

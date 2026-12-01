@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 import re
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
 from inversion.loose import Version
 
-from versite.jsonpath import delete_path, get_path, set_path
+from versite.jsonpath import PropertyPath, delete_path, get_path, set_path
 
 
 @dataclass
@@ -16,7 +17,7 @@ class VersionRecord:
     version: str
     title: str
     aliases: list[str] = field(default_factory=list)
-    properties: dict[str, Any] = field(default_factory=dict)
+    properties: Any = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "VersionRecord":
@@ -24,7 +25,7 @@ class VersionRecord:
             version=data["version"],
             title=data.get("title", data["version"]),
             aliases=list(data.get("aliases", [])),
-            properties=dict(data.get("properties", {})),
+            properties=deepcopy(data.get("properties", {})),
         )
 
 
@@ -102,18 +103,18 @@ class VersionStore:
         record.title = title
         return record
 
-    def get_properties(self, identifier: str) -> dict[str, Any]:
+    def get_properties(self, identifier: str) -> Any:
         return self.get(identifier).properties
 
-    def get_property(self, identifier: str, path: str) -> Any:
+    def get_property(self, identifier: str, path: PropertyPath) -> Any:
         return get_path(self.get(identifier).properties, path)
 
-    def set_property(self, identifier: str, path: str, value: Any) -> dict[str, Any]:
+    def set_property(self, identifier: str, path: PropertyPath, value: Any) -> Any:
         record = self.get(identifier)
-        set_path(record.properties, path, value)
+        record.properties = set_path(record.properties, path, value)
         return record.properties
 
-    def delete_property(self, identifier: str, path: str) -> dict[str, Any]:
+    def delete_property(self, identifier: str, path: PropertyPath) -> Any:
         record = self.get(identifier)
-        delete_path(record.properties, path)
+        record.properties = delete_path(record.properties, path)
         return record.properties

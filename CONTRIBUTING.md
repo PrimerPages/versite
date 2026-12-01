@@ -63,6 +63,9 @@ title, aliases, and properties:
 ]
 ```
 
+The `properties` field can contain any JSON value. Check its type before
+reading named properties; the field can also be missing in an imported manifest.
+
 Preserve the array order when you display versions. Versite uses
 `inversion.loose.Version` and mike's development-versus-release grouping to
 produce that order. A title or alias can change independently of the version

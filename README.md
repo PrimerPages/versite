@@ -9,6 +9,9 @@ Each version has its own directory in a Git deployment branch, so older
 versions stay available at their existing URLs. Versite manages the built files,
 redirects, and version metadata independently of your build tool.
 
+For an existing mike deployment, see
+[Migrate from mike to versite](MIGRATING.md).
+
 ## Install versite
 
 You need Python 3.10 or later and Git. Install versite from this repository:
@@ -43,6 +46,21 @@ By default, versite stores the site in the `gh-pages` branch. Version `1.0` is
 available under `1.0/`, and `latest/` redirects to that version. Deploying a new
 version preserves the existing versions. Redeploying a version refreshes all
 aliases attached to it, even if you omit those aliases from the command.
+
+To set a display title and properties while deploying, use `--title` and the
+`--prop-*` options:
+
+```bash
+versite deploy 1.0 latest --site-dir dist/site \
+  --title "Version 1.0" \
+  --prop-set hidden=false \
+  --prop-set-string channel=stable \
+  --push
+```
+
+Versite commits the content, aliases, title, and properties together. Omit the
+metadata options to preserve a version's existing title and properties. New
+versions use their version identifier as the title and start with no properties.
 
 To preview a deployment locally, keep `push: false` in your configuration and
 omit `--push`. Run `versite serve` to preview the local deployment branch at
@@ -99,6 +117,12 @@ For all available options, run `versite --help` or `versite COMMAND --help`.
 
 ## Edit version properties
 
+Use `retitle` and `props` to update published metadata without rebuilding the
+site. During deployment, use `--title` and the corresponding property flags:
+`--prop-set`, `--prop-set-string`, `--prop-set-all`, `--prop-delete`, and
+`--prop-delete-all`. The deployment flags use the same values and ordering as
+`props`, with all updates included in the deployment commit.
+
 Store custom metadata, such as support status or release channel, in a version's
 properties. Versite saves properties in `versions.json`; your theme or other
 tools determine how to use them.
@@ -118,6 +142,10 @@ versite props 1.0 channel
 versite props 1.0 metadata.supported
 ```
 
+A missing key or out-of-range array index returns `null`. Traversing an
+incompatible value type produces an error. Add `--json` when a script needs a
+scalar result formatted as JSON.
+
 ### Set properties
 
 Use `--set` for JSON values and `--set-string` for literal text:
@@ -136,16 +164,53 @@ versite props 1.0 --set 'metadata={"supported":true,"channel":"stable"}' --push
 Use `--set-string label=true` to store the string `"true"`, or `--set label=true`
 to store the boolean `true`. `--set` preserves properties you don't specify.
 
+### Select nested properties
+
+Use dots to select object fields and brackets to select array items. Array
+indexes start at `0`; negative indexes count from the end.
+
+| Path | Selects |
+| --- | --- |
+| `release.channel` | The `channel` field inside `release`. |
+| `release["support.status"]` | A field literally named `support.status` inside `release`. |
+| `links[0]` | The first item in `links`. |
+| `links[-1]` | The last item in `links`. |
+| `[0].channel` | The `channel` field in the first item when properties is an array. |
+
+Field names can also be quoted after a dot, such as `release."support.status"`.
+Quote the complete path or assignment in your shell to preserve brackets and
+embedded quotes:
+
+```bash
+versite props 1.0 --set 'release["support.status"]=true' --push
+versite props 1.0 'release["support.status"]' --json
+```
+
+To insert a value at the beginning or end of an array, use `[head]` or `[tail]`:
+
+```bash
+versite props 1.0 --set 'links[tail]="/guide/"' --push
+```
+
+Insertion keywords must be the last step in a setting operation. Use a numeric
+index to read or delete an array item. Missing or `null` containers are created
+as needed when setting values; incompatible types produce an error.
+
 ### Replace all properties
 
-Pass a JSON object to `--set-all`:
+Pass a JSON value to `--set-all`:
 
 ```bash
 versite props 1.0 --set-all '{"hidden":false,"channel":"stable"}' --push
 ```
 
-This replaces the entire properties object, removing any properties omitted
-from the supplied object.
+This replaces the entire properties value. If you supply an object, any
+properties omitted from that object are removed. You can also replace the value
+with an array, string, number, boolean, or `null`:
+
+```bash
+versite props 1.0 --set-all '["stable","lts"]' --push
+```
 
 ### Delete properties
 
@@ -155,6 +220,9 @@ Delete a property with `--delete`, or clear all properties with `--delete-all`:
 versite props 1.0 --delete hidden --push
 versite props 1.0 --delete-all --push
 ```
+
+Deleting a missing property leaves the other properties unchanged.
+`--delete-all` sets properties to `null`.
 
 You can repeat and combine editing flags. Versite applies them in command-line
 order and creates one commit. Add `--push` to push that commit to your remote.
@@ -167,7 +235,7 @@ In Bash, use quoted command substitution to read a settings file:
 versite props 1.0 --set-all "$(cat properties.json)" --push
 ```
 
-The file must contain a JSON object. To load its contents into one property
+The file must contain valid JSON. To load its contents into one property
 instead, use `--set "metadata=$(cat properties.json)"`.
 
 If your CI workflow stores JSON in the `PROPERTIES_JSON` environment variable,
