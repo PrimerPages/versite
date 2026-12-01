@@ -9,6 +9,7 @@ from typing import Any
 
 from versite.config import normalize_prefix
 from versite.git_utils import GitError, branch_worktree, commit_all, git_root, push_branch
+from versite.jsonpath import PropertyPath, parse_assignment, parse_path
 from versite.redirects import write_redirect
 from versite.serve import serve_directory
 from versite.versions import VersionStore
@@ -291,35 +292,28 @@ def retitle_version(
     return 0
 
 
-def _parse_property_edits(edits: list[tuple[str, str | None]]) -> list[tuple[str, str, Any]]:
-    parsed: list[tuple[str, str, Any]] = []
+def _parse_property_edits(edits: list[tuple[str, str | None]]) -> list[tuple[str, PropertyPath, Any]]:
+    parsed: list[tuple[str, PropertyPath, Any]] = []
     for operation, expression in edits:
         if operation in {"set", "set-string"}:
-            path, separator, raw = expression.partition("=")
-            path = path.strip()
-            if not separator or not path:
-                raise VersiteError("property assignment must be in PATH=VALUE form")
+            path, raw = parse_assignment(expression)
             if operation == "set-string":
                 value = raw
             else:
                 value = json.loads(raw)
             parsed.append(("set", path, value))
         elif operation == "delete":
-            if not expression:
-                raise VersiteError("property path must not be empty")
-            parsed.append(("delete", expression, None))
+            parsed.append(("delete", parse_path(expression), None))
         elif operation == "set-all":
             value = json.loads(expression)
-            if not isinstance(value, dict):
-                raise VersiteError("--set-all requires a JSON object")
             parsed.append(("set-all", "", value))
         elif operation == "delete-all":
-            parsed.append(("set-all", "", {}))
+            parsed.append(("set-all", "", None))
     return parsed
 
 
 def _apply_property_edits(
-    store: VersionStore, identifier: str, operations: list[tuple[str, str, Any]],
+    store: VersionStore, identifier: str, operations: list[tuple[str, PropertyPath, Any]],
 ) -> None:
     record = store.get(identifier)
     for operation, path, value in operations:
@@ -344,8 +338,6 @@ def props_version(
 ) -> int:
     if edits and prop is not None:
         raise VersiteError("use property-editing flags or a positional property, not both")
-    if prop is not None and "=" in prop:
-        raise VersiteError("use --set PATH=JSON or --set-string PATH=STRING to edit properties")
     operations = _parse_property_edits(edits or [])
     repo = git_root()
     with branch_worktree(

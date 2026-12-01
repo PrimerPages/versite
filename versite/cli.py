@@ -85,7 +85,7 @@ def _add_property_options(parser: argparse.ArgumentParser, prefix: str = "") -> 
     for option, metavar, help_text in [
         ("set", "PATH=JSON", "Set a property to a JSON value."),
         ("set-string", "PATH=STRING", "Set a property to a literal string."),
-        ("set-all", "JSON", "Replace all properties with a JSON object."),
+        ("set-all", "JSON", "Replace all properties with a JSON value."),
         ("delete", "PATH", "Delete a property."),
     ]:
         parser.add_argument(
