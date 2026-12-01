@@ -14,6 +14,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "alias_type": "redirect",
     "redirect_template": None,
     "push": False,
+    "fetch": False,
 }
 
 
@@ -68,6 +69,7 @@ def apply_cli_overrides(
     branch: str | None = None,
     message: str | None = None,
     push: bool | None = None,
+    fetch: bool | None = None,
     deploy_prefix: str | None = None,
     alias_type: str | None = None,
     redirect_template: str | None = None,
@@ -82,6 +84,8 @@ def apply_cli_overrides(
         merged["message"] = message
     if push is not None:
         merged["push"] = push
+    if fetch is not None:
+        merged["fetch"] = fetch
     if deploy_prefix is not None:
         merged["deploy_prefix"] = normalize_prefix(deploy_prefix)
     else:

@@ -31,3 +31,23 @@ def test_cli_overrides_deploy_values() -> None:
     assert config["branch"] == "pages"
     assert config["deploy_prefix"] == "docs"
     assert config["remote"] == "upstream"
+
+
+def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
+    from versite.cli import _load_runtime_config, build_parser
+
+    parser = build_parser()
+    missing = str(tmp_path / "missing.yml")
+    defaults = _load_runtime_config(parser.parse_args(["list", "--config-file", missing]))
+    assert defaults["fetch"] is False
+    assert defaults["push"] is False
+
+    path = tmp_path / "versite.yml"
+    path.write_text("fetch: true\npush: false\n")
+    configured = _load_runtime_config(parser.parse_args(["list", "--config-file", str(path)]))
+    assert configured["fetch"] is True
+    assert configured["push"] is False
+
+    explicit = _load_runtime_config(parser.parse_args(["list", "--config-file", missing, "--fetch", "--push"]))
+    assert explicit["fetch"] is True
+    assert explicit["push"] is True
