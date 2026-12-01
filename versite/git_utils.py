@@ -53,17 +53,29 @@ def ensure_branch_ready(
     branch: str,
     remote: str,
     ignore_remote_status: bool = False,
+    *,
+    fetch: bool = False,
 ) -> None:
     local_ref = f"refs/heads/{branch}"
     remote_ref = f"refs/remotes/{remote}/{branch}"
 
-    if not ignore_remote_status:
-        subprocess.run(
+    if fetch:
+        result = subprocess.run(
             ["git", "fetch", remote, f"refs/heads/{branch}:{remote_ref}"],
             cwd=repo,
             capture_output=True,
             text=True,
         )
+        if result.returncode != 0:
+            # An absent branch is expected before the first publication.
+            probe = subprocess.run(
+                ["git", "ls-remote", "--exit-code", "--heads", remote, f"refs/heads/{branch}"],
+                cwd=repo, capture_output=True, text=True,
+            )
+            if probe.returncode == 2:
+                return
+            detail = result.stderr.strip() or probe.stderr.strip()
+            raise GitError(f"could not fetch '{branch}' from '{remote}': {detail}")
 
     if not ref_exists(repo, local_ref) and ref_exists(repo, remote_ref):
         run_git(repo, "branch", branch, remote_ref)
@@ -110,9 +122,11 @@ def branch_worktree(
     branch: str,
     remote: str = "origin",
     ignore_remote_status: bool = False,
+    *,
+    fetch: bool = False,
 ) -> Iterator[Path]:
     repo_path = Path(repo)
-    ensure_branch_ready(repo_path, branch, remote, ignore_remote_status)
+    ensure_branch_ready(repo_path, branch, remote, ignore_remote_status, fetch=fetch)
     safe_branch = branch.replace("/", "-")
     tempdir = Path(tempfile.mkdtemp(prefix=f"versite-{safe_branch}-"))
     has_branch = ref_exists(repo_path, f"refs/heads/{branch}")

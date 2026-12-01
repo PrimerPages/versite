@@ -163,6 +163,7 @@ def list_versions(config: dict[str, Any], identifier: str | None = None, as_json
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
@@ -198,6 +199,7 @@ def delete_versions(
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
@@ -241,6 +243,7 @@ def alias_version(
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
@@ -280,6 +283,7 @@ def retitle_version(
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
@@ -352,6 +356,7 @@ def props_version(
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
@@ -385,6 +390,7 @@ def set_default(
         repo,
         config["branch"],
         remote=config["remote"],
+        fetch=config.get("fetch", False),
         ignore_remote_status=config.get("ignore_remote_status", False),
     ) as worktree:
         if not identifier or identifier == ".":
@@ -410,7 +416,10 @@ def serve_site(config: dict[str, Any], host: str = "127.0.0.1", port: int = 8000
         repo,
         config["branch"],
         remote=config["remote"],
-        ignore_remote_status=True,
+        fetch=config.get("fetch", False),
+        ignore_remote_status=(
+            not config.get("fetch", False) or config.get("ignore_remote_status", False)
+        ),
     ) as worktree:
         serve_directory(worktree, host=host, port=port)
     return 0
@@ -446,6 +455,7 @@ def deploy_version(
             repo,
             config["branch"],
             remote=config["remote"],
+            fetch=config.get("fetch", False),
             ignore_remote_status=config.get("ignore_remote_status", False),
         ) as worktree:
             site_root = _site_root(worktree, config["deploy_prefix"])

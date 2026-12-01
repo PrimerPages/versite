@@ -104,6 +104,10 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("-b", "--branch")
     parser.add_argument("-m", "--message")
     parser.add_argument("-p", "--push", action="store_true", default=None)
+    parser.add_argument(
+        "--fetch", action="store_true", default=None,
+        help="Fetch the remote deployment branch before synchronizing local state.",
+    )
     parser.add_argument("--allow-empty", action="store_true")
     parser.add_argument("--deploy-prefix")
     parser.add_argument("-T", "--template", dest="redirect_template")
@@ -118,6 +122,7 @@ def _load_runtime_config(args: argparse.Namespace) -> dict:
         branch=args.branch,
         message=args.message,
         push=args.push,
+        fetch=args.fetch,
         deploy_prefix=args.deploy_prefix,
         alias_type=getattr(args, "alias_type", None),
         redirect_template=args.redirect_template,

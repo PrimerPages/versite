@@ -51,9 +51,9 @@ def test_synchronize_deployment_branch_without_losing_local_work(
 
     if state == "diverged":
         with pytest.raises(GitError, match="diverged"):
-            ensure_branch_ready(git_repo, "gh-pages", "origin")
+            ensure_branch_ready(git_repo, "gh-pages", "origin", fetch=True)
     else:
-        ensure_branch_ready(git_repo, "gh-pages", "origin")
+        ensure_branch_ready(git_repo, "gh-pages", "origin", fetch=True)
 
     expected = _git(remote_writer, "rev-parse", "HEAD") if state == "behind" else original_branch
     assert _git(git_repo, "rev-parse", "gh-pages") == expected
@@ -75,7 +75,7 @@ def test_synchronize_branch_with_narrow_remote_fetch_configuration(
     _commit(remote_writer, "remote.html", "New deployment")
     _git(remote_writer, "push", "origin", "gh-pages")
 
-    ensure_branch_ready(git_repo, "gh-pages", "origin")
+    ensure_branch_ready(git_repo, "gh-pages", "origin", fetch=True)
 
     assert _git(git_repo, "rev-parse", "gh-pages") == _git(remote_writer, "rev-parse", "HEAD")
 
@@ -87,7 +87,7 @@ def test_synchronize_creates_missing_branch_in_a_single_branch_clone(
     remote = _git(git_repo, "remote", "get-url", "origin")
     _git(tmp_path, "clone", "--single-branch", "--branch", "main", remote, str(clone))
 
-    ensure_branch_ready(clone, "gh-pages", "origin")
+    ensure_branch_ready(clone, "gh-pages", "origin", fetch=True)
 
     assert _git(clone, "rev-parse", "gh-pages") == _git(remote_writer, "rev-parse", "HEAD")
     assert _git(clone, "branch", "--show-current") == "main"
@@ -117,8 +117,64 @@ def test_synchronization_refuses_to_move_a_checked_out_branch(
     page.write_text("Uncommitted documentation")
 
     with pytest.raises(subprocess.CalledProcessError):
-        ensure_branch_ready(git_repo, "gh-pages", "origin")
+        ensure_branch_ready(git_repo, "gh-pages", "origin", fetch=True)
 
     assert _git(git_repo, "rev-parse", "HEAD") == original
     assert _git(git_repo, "rev-parse", "gh-pages") == original
     assert page.read_text() == "Uncommitted documentation"
+
+
+def test_default_uses_cached_refs_without_fetching(
+    git_repo: Path, remote_writer: Path, monkeypatch,
+) -> None:
+    original = _git(git_repo, "rev-parse", "gh-pages")
+    _commit(remote_writer, "remote.html", "Remote deployment")
+    _git(remote_writer, "push", "origin", "gh-pages")
+    real_run = subprocess.run
+
+    def local_only(args, **kwargs):
+        assert args[:2] != ["git", "ls-remote"]
+        if args[:2] == ["git", "fetch"]:
+            assert args[2] == "."
+        return real_run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", local_only)
+    ensure_branch_ready(git_repo, "gh-pages", "origin")
+    assert _git(git_repo, "rev-parse", "gh-pages") == original
+    assert _git(git_repo, "rev-parse", "origin/gh-pages") == original
+
+    # An explicit Git fetch makes the remote update available to local checks.
+    real_run(["git", "fetch", "origin"], cwd=git_repo, check=True, capture_output=True)
+    ensure_branch_ready(git_repo, "gh-pages", "origin")
+    assert _git(git_repo, "rev-parse", "gh-pages") == _git(remote_writer, "rev-parse", "HEAD")
+
+
+def test_explicit_fetch_reports_failure(git_repo: Path, tmp_path: Path) -> None:
+    _git(git_repo, "remote", "add", "origin", str(tmp_path / "missing.git"))
+    original = _git(git_repo, "rev-parse", "gh-pages")
+    with pytest.raises(GitError, match="could not fetch"):
+        ensure_branch_ready(git_repo, "gh-pages", "origin", fetch=True)
+    assert _git(git_repo, "rev-parse", "gh-pages") == original
+
+
+@pytest.mark.parametrize("first_deployment", [False, True])
+def test_cli_fetch_and_push(
+    git_repo: Path, remote_writer: Path, tmp_path: Path, first_deployment: bool,
+) -> None:
+    from versite.cli import main
+
+    if first_deployment:
+        _git(git_repo, "push", "origin", ":gh-pages")
+        _git(git_repo, "branch", "-D", "gh-pages")
+    else:
+        _commit(remote_writer, "remote.html", "Remote deployment")
+        _git(remote_writer, "push", "origin", "gh-pages")
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "index.html").write_text("New version")
+
+    assert main(["deploy", "2.0", "--site-dir", str(site), "--fetch", "--push"]) == 0
+    remote = _git(git_repo, "remote", "get-url", "origin")
+    assert _git(Path(remote), "show", "gh-pages:2.0/index.html") == "New version"
+    if not first_deployment:
+        assert _git(Path(remote), "show", "gh-pages:remote.html") == "Remote deployment"

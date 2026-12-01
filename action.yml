@@ -31,6 +31,10 @@ inputs:
     description: Optional commit message.
     required: false
     default: ""
+  fetch:
+    description: Fetch the remote deployment branch before synchronizing local state.
+    required: false
+    default: "false"
   push:
     description: Push the deployment branch after committing.
     required: false
@@ -90,6 +94,7 @@ runs:
         VERSITE_BRANCH: ${{ inputs.branch }}
         VERSITE_MESSAGE: ${{ inputs.message }}
         VERSITE_PUSH: ${{ inputs.push }}
+        VERSITE_FETCH: ${{ inputs.fetch }}
         VERSITE_ALLOW_EMPTY: ${{ inputs.allow-empty }}
         VERSITE_DEPLOY_PREFIX: ${{ inputs.deploy-prefix }}
         VERSITE_ALIAS_TYPE: ${{ inputs.alias-type }}
@@ -118,6 +123,9 @@ runs:
         fi
         if [[ -n "$VERSITE_MESSAGE" ]]; then
           args+=(--message "$VERSITE_MESSAGE")
+        fi
+        if [[ "$VERSITE_FETCH" == "true" ]]; then
+          args+=(--fetch)
         fi
         if [[ "$VERSITE_PUSH" == "true" ]]; then
           args+=(--push)
@@ -149,6 +157,9 @@ runs:
           fi
           if [[ -n "$VERSITE_BRANCH" ]]; then
             default_args+=(--branch "$VERSITE_BRANCH")
+          fi
+          if [[ "$VERSITE_FETCH" == "true" ]]; then
+            default_args+=(--fetch)
           fi
           if [[ "$VERSITE_PUSH" == "true" ]]; then
             default_args+=(--push)

@@ -61,6 +61,7 @@ Create `versite.yml` in your site's repository to set deployment defaults:
 ```yaml
 remote: origin
 branch: gh-pages
+fetch: false
 push: false
 alias_type: redirect
 deploy_prefix: ""
@@ -235,6 +236,7 @@ jobs:
           default-to: latest
           site-dir: _site
           branch: gh-pages
+          fetch: true
           push: true
 ```
 
@@ -328,13 +330,27 @@ entries are sorted the next time you deploy or update version metadata.
 
 ### Synchronize the deployment branch
 
-Versite fetches the deployment branch before checking its local state. If the
-local branch is behind the remote, versite advances it with a fast-forward.
-Local commits are preserved. If the histories have diverged, resolve the
-divergence before deploying again.
+By default, versite checks the local deployment branch against the cached remote
+tracking branch without contacting the remote. Use `--fetch` to refresh that
+tracking branch before checking it, and `--push` to publish the resulting commits:
 
-Use `--ignore-remote-status` to skip fetching and synchronization. This option
-doesn't force a push or resolve diverged histories.
+```bash
+versite deploy 2.0 latest --site-dir _site --fetch --push
+```
+
+The flags are independent. `--fetch` alone updates remote tracking information
+and prepares the local deployment. `--push` alone publishes without fetching
+first. To enable either behavior by default, set `fetch: true` or `push: true`
+in `versite.yml`. The GitHub Action accepts matching `fetch` and `push` inputs.
+
+If the local deployment branch is behind the tracking branch, versite advances
+it with a fast-forward. Local commits are preserved. If the histories have
+diverged, resolve the divergence before deploying again. An explicit fetch
+failure stops the command, except when the remote deployment branch doesn't
+exist yet.
+
+Use `--ignore-remote-status` to skip synchronization and divergence checks. It
+doesn't skip an explicit `--fetch`, force a push, or resolve diverged histories.
 
 ### Publish with GitHub Pages
 
