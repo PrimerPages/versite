@@ -32,13 +32,13 @@ inputs:
     required: false
     default: ""
   fetch:
-    description: Fetch the remote deployment branch before synchronizing local state.
+    description: Fetch the remote deployment branch before synchronizing local state. Omit to inherit configuration.
     required: false
-    default: "false"
+    default: ""
   push:
-    description: Push the deployment branch after committing.
+    description: Push the deployment branch after committing. Omit to inherit configuration.
     required: false
-    default: "false"
+    default: ""
   allow-empty:
     description: Allow empty commits when nothing changed.
     required: false
@@ -123,9 +123,13 @@ runs:
         fi
         if [[ "$VERSITE_FETCH" == "true" ]]; then
           common_args+=(--fetch)
+        elif [[ "$VERSITE_FETCH" == "false" ]]; then
+          common_args+=(--no-fetch)
         fi
         if [[ "$VERSITE_PUSH" == "true" ]]; then
           common_args+=(--push)
+        elif [[ "$VERSITE_PUSH" == "false" ]]; then
+          common_args+=(--no-push)
         fi
         if [[ "$VERSITE_ALLOW_EMPTY" == "true" ]]; then
           common_args+=(--allow-empty)

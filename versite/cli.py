@@ -50,7 +50,7 @@ def repository_options(func):
         (("--config-file",), {"type": click.Path(dir_okay=False)}),
         (("-r", "--remote"), {}),
         (("-b", "--branch"), {}),
-        (("--fetch",), {"is_flag": True, "default": None, "help": "Fetch the remote deployment branch before synchronization."}),
+        (("--fetch/--no-fetch",), {"is_flag": True, "default": None, "help": "Fetch the remote deployment branch before synchronization."}),
         (("--deploy-prefix",), {}),
         (("--ignore-remote-status",), {"is_flag": True}),
     ]):
@@ -61,7 +61,7 @@ def repository_options(func):
 def mutation_options(func):
     for declarations, options in reversed([
         (("-m", "--message"), {}),
-        (("-p", "--push"), {"is_flag": True, "default": None}),
+        (("--push/--no-push", "-p"), {"is_flag": True, "default": None}),
         (("--allow-empty",), {"is_flag": True}),
     ]):
         func = click.option(*declarations, **options)(func)
