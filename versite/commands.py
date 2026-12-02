@@ -249,6 +249,9 @@ def alias_version(
     ) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         record = store.get(identifier)
+        aliases = [alias for alias in aliases if alias != record.version]
+        if not aliases:
+            return 0
         store.upsert(record.version, aliases=aliases)
         for alias in aliases:
             _write_alias(
