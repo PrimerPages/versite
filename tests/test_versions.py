@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from versite.versions import VersionRecord, VersionStore
 
 
@@ -82,3 +84,37 @@ def test_save_sorts_existing_manifest_without_losing_metadata(tmp_path: Path) ->
     saved = json.loads(path.read_text())
     assert saved == [original[1], original[2], original[0]]
     assert VersionStore.load(path).as_list() == saved
+
+
+@pytest.mark.parametrize("version,aliases", [
+    ("feature", []),
+    ("feature/one/next", []),
+    ("stable", []),
+    ("stable/one/next", []),
+    ("2.0", ["feature"]),
+    ("2.0", ["feature/one/next"]),
+    ("2.0", ["stable"]),
+    ("2.0", ["stable/one/next"]),
+    ("2.0", ["preview", "preview/current"]),
+    ("2.0", ["2.0/latest"]),
+    ("feature/one", ["feature"]),
+    ("feature/one", ["feature/./one"]),
+])
+def test_overlapping_paths_are_rejected_before_metadata_changes(version, aliases) -> None:
+    store = VersionStore()
+    store.upsert("feature/one", title="Original title", aliases=["stable/one"])
+    before = store.as_list()
+
+    with pytest.raises(ValueError, match="overlaps"):
+        store.upsert(version, title="Changed title", aliases=aliases)
+
+    assert store.as_list() == before
+
+
+def test_sibling_paths_can_be_deployed_and_aliases_reassigned() -> None:
+    store = VersionStore()
+    store.upsert("feature/one", aliases=["stable/one"])
+    store.upsert("feature/two", aliases=["stable/two"])
+    store.upsert("feature/one", aliases=["stable/two"])
+    assert store.get("feature/one").aliases == ["stable/one", "stable/two"]
+    assert store.get("feature/two").aliases == []
