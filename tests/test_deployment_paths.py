@@ -82,3 +82,29 @@ def test_sibling_versions_and_aliases_can_be_deployed(
     for name in ["one", "two"]:
         assert _git(git_repo, "show", f"gh-pages:feature/{name}/index.html") == "Published content"
         assert main(["list", f"stable/{name}", "--json"]) == 0
+
+
+@pytest.mark.parametrize("alias_type", ["redirect", "copy", "symlink"])
+def test_deployment_cannot_replace_an_existing_alias(
+    git_repo: Path, built_site: Path, alias_type: str, monkeypatch, capsys,
+) -> None:
+    assert main([
+        "deploy", "1.0", "latest", "--site-dir", str(built_site), "--alias-type", alias_type,
+    ]) == 0
+    original = _git(git_repo, "rev-parse", "gh-pages")
+    pushes = []
+    monkeypatch.setattr("versite.commands.push_branch", lambda *args: pushes.append(args))
+    (built_site / "index.html").write_text("New latest version")
+    capsys.readouterr()
+
+    assert main(["deploy", "latest", "--site-dir", str(built_site), "--push"]) == 1
+    error = capsys.readouterr().err
+    assert "'latest' is already an alias of '1.0'" in error
+    assert "delete the alias" in error
+    assert _git(git_repo, "rev-parse", "gh-pages") == original
+    assert pushes == []
+
+    assert main(["delete", "latest"]) == 0
+    assert main(["deploy", "latest", "--site-dir", str(built_site)]) == 0
+    assert _git(git_repo, "show", "gh-pages:latest/index.html") == "New latest version"
+    assert _git(git_repo, "show", "gh-pages:1.0/index.html") == "Published content"

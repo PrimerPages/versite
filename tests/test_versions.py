@@ -118,3 +118,17 @@ def test_sibling_paths_can_be_deployed_and_aliases_reassigned() -> None:
     store.upsert("feature/one", aliases=["stable/two"])
     assert store.get("feature/one").aliases == ["stable/one", "stable/two"]
     assert store.get("feature/two").aliases == []
+
+
+def test_version_name_cannot_reuse_an_alias_until_it_is_deleted() -> None:
+    store = VersionStore()
+    store.upsert("1.0", aliases=["latest", "stable"])
+    before = store.as_list()
+    with pytest.raises(ValueError, match="already an alias.*delete the alias"):
+        store.upsert("latest", title="New version", aliases=["stable"])
+    assert store.as_list() == before
+
+    store.delete_identifier("latest")
+    record = store.upsert("latest", title="New version")
+    assert record.version == "latest"
+    assert store.get("1.0").aliases == ["stable"]
