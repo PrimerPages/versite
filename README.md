@@ -152,6 +152,16 @@ version, versite moves that alias to the selected version.
 
 For all available options, run `versite --help` or `versite COMMAND --help`.
 
+## Suppress routine output
+
+Place `--quiet` or `-q` before the command name to suppress routine Git messages:
+
+```bash
+versite --quiet props 1.0 channel --json
+```
+
+Command results remain on standard output, and errors remain on standard error.
+
 ## Edit version properties
 
 Use `retitle` and `props` to update published metadata without rebuilding the

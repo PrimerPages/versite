@@ -16,6 +16,7 @@ from versite.commands import (
     set_default,
 )
 from versite.config import apply_cli_overrides, load_config
+from versite.git_utils import quiet_git_output
 
 
 def property_options(prefix=""):
@@ -82,8 +83,11 @@ def _commit_options(options, config):
 
 @click.group()
 @click.version_option(__version__, prog_name="versite")
-def cli():
+@click.option("-q", "--quiet", is_flag=True, help="Suppress routine Git output; keep results and errors.")
+@click.pass_context
+def cli(ctx, quiet):
     """Manage versioned deployments of a prebuilt static site."""
+    ctx.with_resource(quiet_git_output(quiet))
 
 
 @cli.command("deploy")
