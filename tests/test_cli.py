@@ -107,3 +107,46 @@ class TestOutput:
         assert quiet.err == ""
         assert main(["list"]) == 0
         assert "HEAD is now at" in capfd.readouterr().err
+
+
+class TestOptions:
+    @pytest.mark.parametrize("command", [
+        "deploy", "list", "delete", "alias", "retitle", "props", "set-default", "serve",
+    ])
+    def test_help_lists_only_applicable_options(self, command: str) -> None:
+        result = CliRunner().invoke(cli, [command, "--help"])
+        assert result.exit_code == 0, result.output
+        for option in ["--config-file", "--remote", "--branch", "--fetch", "--deploy-prefix", "--ignore-remote-status"]:
+            assert option in result.output
+        for option in ["--message", "--push", "--allow-empty"]:
+            assert (option in result.output) == (command not in {"list", "serve"})
+        assert ("--template" in result.output) == (command in {"deploy", "alias", "set-default"})
+
+    @pytest.mark.parametrize("command", ["list", "serve"])
+    @pytest.mark.parametrize("args", [
+        ["--message", "Unused message"], ["-m", "Unused message"], ["--push"], ["-p"],
+        ["--allow-empty"], ["--template", "unused.html"], ["-T", "unused.html"],
+    ])
+    def test_read_commands_reject_ignored_options(self, command: str, args: list[str]) -> None:
+        result = CliRunner().invoke(cli, [command, *args])
+        assert result.exit_code == 2
+        assert "No such option" in result.output
+
+    @pytest.mark.parametrize("command", ["delete", "retitle", "props"])
+    @pytest.mark.parametrize("option", ["--template", "-T"])
+    def test_metadata_and_deletion_commands_reject_templates(self, command: str, option: str) -> None:
+        result = CliRunner().invoke(cli, [command, option, "unused.html"])
+        assert result.exit_code == 2
+        assert "No such option" in result.output
+
+    @pytest.mark.parametrize("command", ["list", "serve"])
+    def test_completion_excludes_mutation_options_for_read_commands(self, command: str) -> None:
+        result = CliRunner().invoke(cli, [], prog_name="versite", env={
+            "_VERSITE_COMPLETE": "bash_complete",
+            "COMP_WORDS": f"versite {command} --", "COMP_CWORD": "2",
+        })
+        assert result.exit_code == 0, result.output
+        completions = result.output.splitlines()
+        assert "plain,--branch" in completions
+        for option in ["--message", "--push", "--allow-empty", "--template"]:
+            assert f"plain,{option}" not in completions
