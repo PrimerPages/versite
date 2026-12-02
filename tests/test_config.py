@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from versite.config import DEFAULT_CONFIG, apply_cli_overrides, load_config
 
 
@@ -57,3 +59,22 @@ def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
     explicit = runtime_config(["--config-file", missing, "--fetch", "--push"])
     assert explicit["fetch"] is True
     assert explicit["push"] is True
+
+
+@pytest.mark.parametrize("name", ["push", "fetch"])
+@pytest.mark.parametrize("configured", [False, True])
+@pytest.mark.parametrize("override", [None, False, True])
+def test_boolean_cli_options_override_or_inherit_configuration(
+    tmp_path: Path, name: str, configured: bool, override: bool | None,
+) -> None:
+    from versite.cli import _load_runtime_config, cli
+
+    path = tmp_path / "versite.yml"
+    path.write_text(f"{name}: {str(configured).lower()}\n")
+    args = ["1.0", "--config-file", str(path)]
+    if override is not None:
+        args += [f"--{name}" if override else f"--no-{name}"]
+    command = cli.commands["deploy"]
+    with command.make_context("deploy", args) as ctx:
+        config = _load_runtime_config(ctx.params)
+    assert config[name] is (configured if override is None else override)

@@ -371,6 +371,9 @@ a repository path, include that path in `--baseurl`, such as
 Use `default-to: latest` to make the site's root URL redirect to the current
 `latest` alias. With `deploy-prefix: docs`, this redirects `docs/` to
 `docs/latest/`. Omit `default-to` to preserve an existing default redirect.
+
+Omit `fetch` and `push` to use their values from `versite.yml`. Set either input
+to `true` or `false` to override the configuration.
 See the [action inputs](action.yml) for configuration options.
 
 ## Advanced
@@ -465,7 +468,8 @@ versite deploy 2.0 latest --site-dir _site --fetch --push
 The flags are independent. `--fetch` alone updates remote tracking information
 and prepares the local deployment. `--push` alone publishes without fetching
 first. To enable either behavior by default, set `fetch: true` or `push: true`
-in `versite.yml`. The GitHub Action accepts matching `fetch` and `push` inputs.
+in `versite.yml`. Use `--no-fetch` or `--no-push` to override an enabled default.
+The GitHub Action accepts matching `fetch` and `push` inputs.
 
 If the local deployment branch is behind the tracking branch, versite advances
 it with a fast-forward. Local commits are preserved. If the histories have

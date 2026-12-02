@@ -125,7 +125,7 @@ class TestOptions:
     @pytest.mark.parametrize("command", ["list", "serve"])
     @pytest.mark.parametrize("args", [
         ["--message", "Unused message"], ["-m", "Unused message"], ["--push"], ["-p"],
-        ["--allow-empty"], ["--template", "unused.html"], ["-T", "unused.html"],
+        ["--allow-empty"], ["--no-push"], ["--template", "unused.html"], ["-T", "unused.html"],
     ])
     def test_read_commands_reject_ignored_options(self, command: str, args: list[str]) -> None:
         result = CliRunner().invoke(cli, [command, *args])
@@ -148,5 +148,5 @@ class TestOptions:
         assert result.exit_code == 0, result.output
         completions = result.output.splitlines()
         assert "plain,--branch" in completions
-        for option in ["--message", "--push", "--allow-empty", "--template"]:
+        for option in ["--message", "--push", "--no-push", "--allow-empty", "--template"]:
             assert f"plain,{option}" not in completions
