@@ -37,6 +37,9 @@ def _version_sort_key(record: VersionRecord) -> tuple[int, Version]:
 class VersionStore:
     def __init__(self, records: list[VersionRecord] | None = None) -> None:
         self.records = records or []
+        for record in self.records:
+            for identifier in [record.version, *record.aliases]:
+                self.validate_identifier(identifier)
 
     @classmethod
     def load(cls, path: Path) -> "VersionStore":
@@ -65,6 +68,15 @@ class VersionStore:
             raise KeyError(f"unknown version or alias: {identifier}")
         return record
 
+    def validate_identifier(self, identifier: str, *, require_exists: bool = False) -> Path:
+        """Validate path safety and optionally require a registered version or alias."""
+        path = Path(identifier)
+        if not path.parts or path.is_absolute() or ".." in path.parts:
+            raise ValueError(f"unsafe identifier path: {identifier!r}")
+        if require_exists:
+            self.get(identifier)
+        return path
+
     def remove_alias_globally(self, alias: str) -> None:
         for record in self.records:
             if alias in record.aliases:
@@ -75,9 +87,7 @@ class VersionStore:
         existing = [name for record in self.records for name in [record.version, *record.aliases]]
         identifiers = list(dict.fromkeys([*existing, *candidates]))
         for candidate in candidates:
-            path = Path(candidate)
-            if not path.parts or path.is_absolute() or ".." in path.parts:
-                raise ValueError(f"unsafe deployment path: {candidate!r}")
+            path = self.validate_identifier(candidate)
             for identifier in identifiers:
                 if identifier == candidate:
                     continue

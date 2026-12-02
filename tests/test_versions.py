@@ -132,3 +132,55 @@ def test_version_name_cannot_reuse_an_alias_until_it_is_deleted() -> None:
     record = store.upsert("latest", title="New version")
     assert record.version == "latest"
     assert store.get("1.0").aliases == ["stable"]
+
+
+@pytest.mark.parametrize("version,aliases", [("", []), (".", []), ("2.0", ["../outside"])])
+def test_unsafe_identifiers_do_not_change_metadata(version: str, aliases: list[str]) -> None:
+    store = VersionStore()
+    store.upsert("1.0", aliases=["latest"])
+    before = store.as_list()
+    with pytest.raises(ValueError, match="unsafe identifier path"):
+        store.upsert(version, aliases=aliases)
+    assert store.as_list() == before
+
+
+class TestIdentifierValidation:
+    @pytest.mark.parametrize("identifier", [
+        "1.0", "v2.0", "latest", "feature/search", "feature/./search", "./release", "release/",
+    ])
+    def test_valid_identifiers_return_relative_paths(self, identifier: str) -> None:
+        assert VersionStore().validate_identifier(identifier) == Path(identifier)
+
+    @pytest.mark.parametrize("require_exists", [False, True])
+    @pytest.mark.parametrize("identifier", [
+        "", ".", "./", "..", "../outside", "release/../outside", "/outside",
+    ])
+    def test_unsafe_identifiers_are_always_rejected(self, identifier: str, require_exists: bool) -> None:
+        with pytest.raises(ValueError, match="unsafe identifier path"):
+            VersionStore().validate_identifier(identifier, require_exists=require_exists)
+
+    @pytest.mark.parametrize("require_exists", [False, True])
+    @pytest.mark.parametrize("identifier", ["1.0", "latest", "upcoming"])
+    def test_existence_is_optional(self, identifier: str, require_exists: bool) -> None:
+        store = VersionStore()
+        store.upsert("1.0", aliases=["latest"])
+        before = store.as_list()
+        if require_exists and identifier == "upcoming":
+            with pytest.raises(KeyError, match="unknown version or alias"):
+                store.validate_identifier(identifier, require_exists=True)
+        else:
+            assert store.validate_identifier(identifier, require_exists=require_exists) == Path(identifier)
+        assert store.as_list() == before
+
+    @pytest.mark.parametrize("field", ["version", "alias"])
+    @pytest.mark.parametrize("identifier", ["..", "../outside", "/outside", "."])
+    def test_imported_identifiers_are_validated(self, tmp_path: Path, field: str, identifier: str) -> None:
+        manifest = tmp_path / "versions.json"
+        record = {"version": "1.0", "aliases": ["latest"]}
+        if field == "version":
+            record["version"] = identifier
+        else:
+            record["aliases"] = [identifier]
+        manifest.write_text(json.dumps([record]))
+        with pytest.raises(ValueError, match="unsafe identifier path"):
+            VersionStore.load(manifest)

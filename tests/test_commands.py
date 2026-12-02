@@ -429,6 +429,29 @@ class TestDeploymentPaths:
         assert git(git_repo, "show", "gh-pages:1.0/index.html") == "Updated content"
 
 
+    def test_unsafe_imported_identifier_cannot_delete_external_files(
+        self, git_repo: Path, tmp_path: Path, capsys,
+    ) -> None:
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sentinel = outside / "keep.txt"
+        sentinel.write_text("Keep this file")
+        with real_branch_worktree(git_repo, "gh-pages") as worktree:
+            manifest = worktree / "versions.json"
+            records = json.loads(manifest.read_text())
+            records.append({"version": str(outside), "aliases": []})
+            manifest.write_text(json.dumps(records))
+            git(worktree, "add", "versions.json")
+            git(worktree, "commit", "-m", "Import unsafe identifier")
+        previous = git(git_repo, "rev-parse", "gh-pages")
+        capsys.readouterr()
+
+        assert main(["delete", str(outside)]) == 1
+        assert "unsafe identifier path" in capsys.readouterr().err
+        assert sentinel.read_text() == "Keep this file"
+        assert git(git_repo, "rev-parse", "gh-pages") == previous
+
+
 class TestAlias:
     @pytest.mark.parametrize("alias_type", ["redirect", "copy", "symlink"])
     @pytest.mark.parametrize("identifier", ["1.0", "latest"])
@@ -749,7 +772,7 @@ class TestSetDefault:
         assert git(git_repo, "ls-tree", "--name-only", "-r", "docs/new") == "docs/index.html"
         assert 'href="./latest/"' in git(git_repo, "show", "docs/new:docs/index.html")
 
-    @pytest.mark.parametrize("identifier", ["", ".", "../outside", "/outside"])
+    @pytest.mark.parametrize("identifier", ["", ".", "./", "../outside", "release/../outside", "/outside"])
     def test_allow_undefined_still_rejects_unsafe_identifiers(
         self,
         git_repo: Path, identifier: str,

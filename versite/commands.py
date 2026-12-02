@@ -47,8 +47,7 @@ def _versions_file(worktree: Path, deploy_prefix: str) -> Path:
 
 
 def _identifier_path(worktree: Path, deploy_prefix: str, identifier: str) -> Path:
-    if identifier.startswith("/") or ".." in Path(identifier).parts:
-        raise VersiteError(f"unsafe identifier path: {identifier}")
+    """Locate an identifier already validated by the version store."""
     return _site_root(worktree, deploy_prefix) / identifier
 
 
@@ -380,12 +379,8 @@ def set_default(
 ) -> int:
     repo = git_root()
     with _deployment_worktree(repo, config) as worktree:
-        if not identifier or identifier == ".":
-            raise VersiteError("default identifier must not be empty or '.'")
-        _identifier_path(worktree, config["deploy_prefix"], identifier)
-        if not allow_undefined:
-            store = _load_store(worktree, config["deploy_prefix"])
-            store.get(identifier)
+        store = _load_store(worktree, config["deploy_prefix"])
+        store.validate_identifier(identifier, require_exists=not allow_undefined)
         write_redirect(
             _site_root(worktree, config["deploy_prefix"]) / "index.html",
             f"./{identifier}/",
@@ -439,12 +434,12 @@ def deploy_version(
         with _deployment_worktree(repo, config) as worktree:
             site_root = _site_root(worktree, config["deploy_prefix"])
             site_root.mkdir(parents=True, exist_ok=True)
-            version_path = _identifier_path(worktree, config["deploy_prefix"], version)
             store = _load_store(worktree, config["deploy_prefix"])
             existing = store.find(version)
             if title is None:
                 title = existing.title if existing is not None else version
             record = store.upsert(version, title=title, aliases=aliases)
+            version_path = _identifier_path(worktree, config["deploy_prefix"], version)
             _apply_property_edits(store, version, operations)
             _copy_contents(staged_site_dir, version_path)
             for alias in record.aliases:
