@@ -4,7 +4,6 @@ import sys
 
 import click
 
-from versite import __version__
 from versite.commands import (
     alias_version,
     delete_versions,
@@ -88,7 +87,7 @@ def _commit_options(options, config):
 
 
 @click.group()
-@click.version_option(__version__, prog_name="versite")
+@click.version_option(package_name="versite", prog_name="versite")
 @click.option("-q", "--quiet", is_flag=True, help="Suppress routine Git output; keep results and errors.")
 @click.pass_context
 def cli(ctx, quiet):

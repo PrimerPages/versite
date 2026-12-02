@@ -87,7 +87,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          grep "^version = \"$RELEASE_VERSION\"$" pyproject.toml
+          grep -Fx "version = \"$RELEASE_VERSION\"" pyproject.toml
 
       - name: Build distributions
         run: python -m build

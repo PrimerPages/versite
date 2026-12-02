@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from tests.helpers import run_cli
-from versite import __version__
 from versite.cli import cli, main
 
 
@@ -22,7 +24,21 @@ class TestHelp:
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(cli, ["--version"])
         assert result.exit_code == 0
-        assert result.output.strip() == f"versite, version {__version__}"
+        assert result.output.strip() == f"versite, version {version('versite')}"
+
+    def test_version_comes_from_installed_metadata(self, tmp_path: Path) -> None:
+        metadata = tmp_path / "versite-9.8.7.dist-info"
+        metadata.mkdir()
+        (metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: versite\nVersion: 9.8.7\n")
+        root = Path(__file__).resolve().parents[1]
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(tmp_path), str(root), env.get("PYTHONPATH")]))
+        result = subprocess.run(
+            [sys.executable, "-m", "versite.cli", "--version"], cwd=tmp_path,
+            env=env, capture_output=True, text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "versite, version 9.8.7"
 
 
 class TestCompletion:
