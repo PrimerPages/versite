@@ -185,3 +185,26 @@ def test_cli_fetch_and_push(
     assert _git(Path(remote), "show", "gh-pages:2.0/index.html") == "New version"
     if not first_deployment:
         assert _git(Path(remote), "show", "gh-pages:remote.html") == "Remote deployment"
+
+
+@pytest.mark.parametrize("fetch", [False, True])
+def test_serve_keeps_local_state_unless_fetch_is_requested(
+    git_repo: Path, remote_writer: Path, monkeypatch, fetch: bool,
+) -> None:
+    from versite.cli import main
+
+    _commit(remote_writer, "remote.html", "New deployment")
+    _git(remote_writer, "push", "origin", "gh-pages")
+    _git(git_repo, "fetch", "origin")
+    original = _git(git_repo, "rev-parse", "gh-pages")
+    previews = []
+
+    def preview(directory, **kwargs):
+        previews.append((directory / "remote.html").exists())
+
+    monkeypatch.setattr("versite.commands.serve_directory", preview)
+    assert main(["serve", *(["--fetch"] if fetch else [])]) == 0
+    assert previews == [fetch]
+    expected = _git(remote_writer, "rev-parse", "HEAD") if fetch else original
+    assert _git(git_repo, "rev-parse", "gh-pages") == expected
+    assert _git(git_repo, "branch", "--show-current") == "main"
