@@ -305,15 +305,27 @@ def _parse_property_edits(edits: list[tuple[str, str | None]]) -> list[tuple[str
                 value = raw
             else:
                 value = json.loads(raw)
-            parsed.append(("set", path, value))
+            parsed.append(("set" if path else "set-all", path, value))
         elif operation == "delete":
-            parsed.append(("delete", parse_path(expression), None))
+            path = parse_path(expression)
+            parsed.append(("delete" if path else "set-all", path, None))
         elif operation == "set-all":
             value = json.loads(expression)
             parsed.append(("set-all", "", value))
         elif operation == "delete-all":
             parsed.append(("set-all", "", None))
-    return parsed
+    if sum(operation == "set-all" for operation, _, _ in parsed) > 1:
+        raise VersiteError("replace or clear all properties only once per command")
+    seen = set()
+    for operation, path, _ in parsed:
+        if operation == "set-all":
+            continue
+        key = tuple(path)
+        if key in seen:
+            raise VersiteError("edit each property path only once per command")
+        seen.add(key)
+    priority = {"set-all": 0, "delete": 1, "set": 2}
+    return sorted(parsed, key=lambda edit: priority[edit[0]])
 
 
 def _apply_property_edits(

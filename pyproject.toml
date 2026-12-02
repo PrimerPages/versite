@@ -9,6 +9,7 @@ description = "Versioned static-site deployments for prebuilt static directories
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+  "click>=8.1,<9",
   "PyYAML>=6.0",
   "Jinja2>=3.1",
   "pyparsing>=3.0,<4",

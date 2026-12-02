@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-import argparse
 import sys
 
+import click
+
+from versite import __version__
 from versite.commands import (
-    VersiteError,
     alias_version,
     delete_versions,
     deploy_version,
@@ -17,197 +18,180 @@ from versite.commands import (
 from versite.config import apply_cli_overrides, load_config
 
 
-class PropertyEditAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        edits = list(getattr(namespace, self.dest, None) or [])
-        edits.append((option_string.removeprefix("--").removeprefix("prop-"), values if self.nargs != 0 else None))
-        setattr(namespace, self.dest, edits)
+def property_options(prefix=""):
+    def decorate(func):
+        for operation, metavar, help_text in reversed([
+            ("set", "PATH=JSON", "Set a property to a JSON value."),
+            ("set-string", "PATH=STRING", "Set a property to a literal string."),
+            ("set-all", "JSON", "Replace all properties with a JSON value."),
+            ("delete", "PATH", "Delete a property."),
+            ("delete-all", None, "Clear all properties."),
+        ]):
+            func = click.option(
+                f"--{prefix}{operation}", f"edit_{operation.replace('-', '_')}",
+                multiple=True, is_flag=operation == "delete-all",
+                metavar=metavar, help=help_text,
+            )(func)
+        return func
+    return decorate
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="versite")
-    subparsers = parser.add_subparsers(dest="command", required=True)
-
-    deploy = subparsers.add_parser("deploy")
-    deploy.add_argument("version")
-    deploy.add_argument("aliases", nargs="*")
-    _add_common_options(deploy)
-    deploy.add_argument("--site-dir")
-    deploy.add_argument("--alias-type", choices=["redirect", "copy", "symlink"])
-    deploy.add_argument("-t", "--title", help="Display title for the deployed version.")
-    _add_property_options(deploy, prefix="prop-")
-
-    list_parser = subparsers.add_parser("list")
-    list_parser.add_argument("identifier", nargs="?")
-    _add_common_options(list_parser)
-    list_parser.add_argument("--json", action="store_true")
-
-    delete = subparsers.add_parser("delete")
-    delete.add_argument("identifiers", nargs="*")
-    delete.add_argument("--all", action="store_true")
-    _add_common_options(delete)
-
-    alias = subparsers.add_parser("alias")
-    alias.add_argument("identifier")
-    alias.add_argument("aliases", nargs="*")
-    _add_common_options(alias)
-    alias.add_argument("--alias-type", choices=["redirect", "copy", "symlink"])
-
-    retitle = subparsers.add_parser("retitle")
-    retitle.add_argument("identifier")
-    retitle.add_argument("title")
-    _add_common_options(retitle)
-
-    props = subparsers.add_parser("props")
-    props.add_argument("identifier")
-    props.add_argument("prop", nargs="?", help="Property path to read.")
-    _add_common_options(props)
-    props.add_argument("--json", action="store_true")
-    _add_property_options(props)
-
-    default = subparsers.add_parser("set-default")
-    default.add_argument("identifier")
-    _add_common_options(default)
-    default.add_argument(
-        "--allow-undefined", action="store_true",
-        help="Create the default redirect even if the version or alias does not exist yet.",
-    )
-
-    serve = subparsers.add_parser("serve")
-    _add_common_options(serve)
-    serve.add_argument("--host", default="127.0.0.1")
-    serve.add_argument("--port", type=int, default=8000)
-
-    return parser
+def _property_edits(options):
+    return [
+        (operation, None if operation == "delete-all" else value)
+        for operation in ("set-all", "delete-all", "delete", "set", "set-string")
+        for value in options[f"edit_{operation.replace('-', '_')}"]
+    ]
 
 
-def _add_property_options(parser: argparse.ArgumentParser, prefix: str = "") -> None:
-    for option, metavar, help_text in [
-        ("set", "PATH=JSON", "Set a property to a JSON value."),
-        ("set-string", "PATH=STRING", "Set a property to a literal string."),
-        ("set-all", "JSON", "Replace all properties with a JSON value."),
-        ("delete", "PATH", "Delete a property."),
-    ]:
-        parser.add_argument(
-            f"--{prefix}{option}", dest="property_edits", action=PropertyEditAction,
-            metavar=metavar, help=help_text,
-        )
-    parser.add_argument(
-        f"--{prefix}delete-all", dest="property_edits", action=PropertyEditAction, nargs=0,
-        help="Clear all properties. Edits are applied in command-line order in one commit.",
-    )
+def common_options(func):
+    for declarations, options in reversed([
+        (("--config-file",), {"type": click.Path(dir_okay=False)}),
+        (("-r", "--remote"), {}),
+        (("-b", "--branch"), {}),
+        (("-m", "--message"), {}),
+        (("-p", "--push"), {"is_flag": True, "default": None}),
+        (("--fetch",), {"is_flag": True, "default": None, "help": "Fetch the remote deployment branch before synchronization."}),
+        (("--allow-empty",), {"is_flag": True}),
+        (("--deploy-prefix",), {}),
+        (("-T", "--template", "redirect_template"), {"type": click.Path(dir_okay=False)}),
+        (("--ignore-remote-status",), {"is_flag": True}),
+    ]):
+        func = click.option(*declarations, **options)(func)
+    return func
 
 
-def _add_common_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--config-file")
-    parser.add_argument("-r", "--remote")
-    parser.add_argument("-b", "--branch")
-    parser.add_argument("-m", "--message")
-    parser.add_argument("-p", "--push", action="store_true", default=None)
-    parser.add_argument(
-        "--fetch", action="store_true", default=None,
-        help="Fetch the remote deployment branch before synchronizing local state.",
-    )
-    parser.add_argument("--allow-empty", action="store_true")
-    parser.add_argument("--deploy-prefix")
-    parser.add_argument("-T", "--template", dest="redirect_template")
-    parser.add_argument("--ignore-remote-status", action="store_true")
-
-
-def _load_runtime_config(args: argparse.Namespace) -> dict:
-    config, _ = load_config(args.config_file)
+def _load_runtime_config(options):
+    config, _ = load_config(options["config_file"])
     return apply_cli_overrides(
         config,
-        remote=args.remote,
-        branch=args.branch,
-        message=args.message,
-        push=args.push,
-        fetch=args.fetch,
-        deploy_prefix=args.deploy_prefix,
-        alias_type=getattr(args, "alias_type", None),
-        redirect_template=args.redirect_template,
-        ignore_remote_status=args.ignore_remote_status,
+        **{key: options.get(key) for key in (
+            "remote", "branch", "message", "push", "fetch", "deploy_prefix",
+            "alias_type", "redirect_template", "ignore_remote_status",
+        )},
     )
+
+
+def _commit_options(options, config):
+    return {
+        "message": options["message"],
+        "push": config.get("push", False),
+        "allow_empty": options["allow_empty"],
+    }
+
+
+@click.group()
+@click.version_option(__version__, prog_name="versite")
+def cli():
+    """Manage versioned deployments of a prebuilt static site."""
+
+
+@cli.command("deploy")
+@click.argument("version")
+@click.argument("aliases", nargs=-1)
+@click.option("--site-dir", type=click.Path(file_okay=False))
+@click.option("--alias-type", type=click.Choice(["redirect", "copy", "symlink"]))
+@click.option("-t", "--title", help="Display title for the deployed version.")
+@property_options("prop-")
+@common_options
+def deploy(version, aliases, site_dir, title, **options):
+    """Deploy a built site as VERSION and update its ALIASES."""
+    config = _load_runtime_config(options)
+    return deploy_version(
+        config, version, list(aliases), site_dir=site_dir, title=title,
+        edits=_property_edits(options), **_commit_options(options, config),
+    )
+
+
+@cli.command("list")
+@click.argument("identifier", required=False)
+@click.option("--json", "as_json", is_flag=True)
+@common_options
+def list_command(identifier, as_json, **options):
+    """List deployed versions, or inspect a version or alias."""
+    return list_versions(_load_runtime_config(options), identifier, as_json=as_json)
+
+
+@cli.command("delete")
+@click.argument("identifiers", nargs=-1)
+@click.option("--all", "delete_all", is_flag=True)
+@common_options
+def delete(identifiers, delete_all, **options):
+    """Delete versions or aliases from the deployment branch."""
+    config = _load_runtime_config(options)
+    return delete_versions(config, list(identifiers), delete_all=delete_all, **_commit_options(options, config))
+
+
+@cli.command("alias")
+@click.argument("identifier")
+@click.argument("aliases", nargs=-1)
+@click.option("--alias-type", type=click.Choice(["redirect", "copy", "symlink"]))
+@common_options
+def alias(identifier, aliases, **options):
+    """Assign ALIASES to an existing version."""
+    config = _load_runtime_config(options)
+    return alias_version(
+        config, identifier, list(aliases), alias_type=config["alias_type"],
+        **_commit_options(options, config),
+    )
+
+
+@cli.command("retitle")
+@click.argument("identifier")
+@click.argument("title")
+@common_options
+def retitle(identifier, title, **options):
+    """Change a deployed version's display title."""
+    config = _load_runtime_config(options)
+    return retitle_version(config, identifier, title, **_commit_options(options, config))
+
+
+@cli.command("props")
+@click.argument("identifier")
+@click.argument("prop", required=False)
+@click.option("--json", "as_json", is_flag=True)
+@property_options()
+@common_options
+def props(identifier, prop, as_json, **options):
+    """Read or edit a deployed version's properties."""
+    config = _load_runtime_config(options)
+    return props_version(
+        config, identifier, prop, edits=_property_edits(options), as_json=as_json,
+        **_commit_options(options, config),
+    )
+
+
+@cli.command("set-default")
+@click.argument("identifier")
+@click.option("--allow-undefined", is_flag=True, help="Allow a target that doesn't exist yet.")
+@common_options
+def default(identifier, allow_undefined, **options):
+    """Redirect the site root to a version or alias."""
+    config = _load_runtime_config(options)
+    return set_default(config, identifier, allow_undefined=allow_undefined, **_commit_options(options, config))
+
+
+@cli.command("serve")
+@click.option("--host", default="127.0.0.1", show_default=True)
+@click.option("--port", type=int, default=8000, show_default=True)
+@common_options
+def serve(host, port, **options):
+    """Preview all deployed versions locally."""
+    return serve_site(_load_runtime_config(options), host=host, port=port)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
     try:
-        config = _load_runtime_config(args)
-        push = config.get("push", False)
-        if args.command == "deploy":
-            return deploy_version(
-                config,
-                args.version,
-                args.aliases,
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-                site_dir=args.site_dir,
-                title=args.title,
-                edits=args.property_edits,
-            )
-        if args.command == "list":
-            return list_versions(config, args.identifier, as_json=args.json)
-        if args.command == "delete":
-            return delete_versions(
-                config,
-                args.identifiers,
-                delete_all=args.all,
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-            )
-        if args.command == "alias":
-            return alias_version(
-                config,
-                args.identifier,
-                args.aliases,
-                alias_type=args.alias_type or config["alias_type"],
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-            )
-        if args.command == "retitle":
-            return retitle_version(
-                config,
-                args.identifier,
-                args.title,
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-            )
-        if args.command == "props":
-            return props_version(
-                config,
-                args.identifier,
-                args.prop,
-                edits=args.property_edits,
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-                as_json=args.json,
-            )
-        if args.command == "set-default":
-            return set_default(
-                config,
-                args.identifier,
-                message=args.message,
-                push=push,
-                allow_empty=args.allow_empty,
-                allow_undefined=args.allow_undefined,
-            )
-        if args.command == "serve":
-            return serve_site(config, host=args.host, port=args.port)
-        parser.error(f"unsupported command: {args.command}")
-    except (VersiteError, ValueError, KeyError) as exc:
+        return cli.main(args=argv, prog_name="versite", standalone_mode=False) or 0
+    except click.ClickException as exc:
+        exc.show()
+        return exc.exit_code
+    except click.Abort:
+        click.echo("Aborted!", err=True)
+        return 1
+    except Exception as exc:
         print(f"versite: {exc}", file=sys.stderr)
         return 1
-    except Exception as exc:  # pragma: no cover
-        print(f"versite: {exc}", file=sys.stderr)
-        return 1
-    return 0
 
 
 if __name__ == "__main__":
