@@ -36,6 +36,12 @@ The tests use temporary Git repositories to check branch updates, aliases,
 redirects, metadata, and version ordering. Add regression coverage when you
 change those behaviors.
 
+Organize tests by source module. For example, put tests for `versions.py` in
+`tests/test_versions.py`. Group command behaviors in classes in
+`tests/test_commands.py`. The composite action has its own `tests/test_action.py`.
+Keep shared fixtures in `tests/conftest.py` and Git, manifest, and CLI helpers in
+`tests/helpers.py`.
+
 CI runs the Python tests on Python 3.10, 3.11, and 3.12. It also exercises the
 GitHub action against a local deployment branch without pushing.
 

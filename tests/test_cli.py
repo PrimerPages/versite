@@ -1,51 +1,109 @@
 from __future__ import annotations
 
+import json
 import subprocess
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
+from tests.helpers import run_cli
 from versite import __version__
 from versite.cli import cli, main
 
 
-def test_help_command(capsys) -> None:
-    assert main(["--help"]) == 0
-    captured = capsys.readouterr()
-    assert "deploy" in captured.out
+class TestHelp:
+    def test_help_command(self, capsys) -> None:
+        assert main(["--help"]) == 0
+        captured = capsys.readouterr()
+        assert "deploy" in captured.out
+
+    def test_version_does_not_require_a_repository(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(cli, ["--version"])
+        assert result.exit_code == 0
+        assert result.output.strip() == f"versite, version {__version__}"
 
 
-def test_version_does_not_require_a_repository(tmp_path, monkeypatch) -> None:
-    monkeypatch.chdir(tmp_path)
-    result = CliRunner().invoke(cli, ["--version"])
-    assert result.exit_code == 0
-    assert result.output.strip() == f"versite, version {__version__}"
+class TestCompletion:
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    def test_shell_completion_source_without_config_or_repository(self, tmp_path, monkeypatch, shell) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "versite.yml").write_text("invalid: [yaml")
+        result = CliRunner().invoke(
+            cli, [], prog_name="versite", env={"_VERSITE_COMPLETE": f"{shell}_source"},
+        )
+        assert result.exit_code == 0, result.output
+        assert "versite" in result.output
+        if shell == "bash":
+            subprocess.run(["bash", "-n"], input=result.output, text=True, check=True)
+
+    @pytest.mark.parametrize("words,index,expected", [
+        ("versite dep", "1", "plain,deploy"),
+        ("versite deploy --site-", "2", "plain,--site-dir"),
+        ("versite deploy 2.0 --alias-type r", "4", "plain,redirect"),
+        ("versite deploy 2.0 --site-dir ", "4", "dir,"),
+        ("versite deploy 2.0 --config-file ", "4", "file,"),
+    ])
+    def test_bash_completion_suggests_commands_options_and_values(self, tmp_path, monkeypatch, words, index, expected) -> None:
+        monkeypatch.chdir(tmp_path)
+        result = CliRunner().invoke(cli, [], prog_name="versite", env={
+            "_VERSITE_COMPLETE": "bash_complete", "COMP_WORDS": words, "COMP_CWORD": index,
+        })
+        assert result.exit_code == 0, result.output
+        assert expected in result.output.splitlines()
 
 
-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
-def test_shell_completion_source_without_config_or_repository(tmp_path, monkeypatch, shell) -> None:
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "versite.yml").write_text("invalid: [yaml")
-    result = CliRunner().invoke(
-        cli, [], prog_name="versite", env={"_VERSITE_COMPLETE": f"{shell}_source"},
+class TestOutput:
+    @pytest.mark.parametrize(
+        "args,expected",
+        [
+            (["list"], [{"version": "1.0", "title": "1.0", "aliases": ["latest"], "properties": {"channel": "stable"}}]),
+            (["list", "--json"], [{"version": "1.0", "title": "1.0", "aliases": ["latest"], "properties": {"channel": "stable"}}]),
+            (["list", "latest", "--json"], {"version": "1.0", "title": "1.0", "aliases": ["latest"], "properties": {"channel": "stable"}}),
+            (["props", "1.0", "--json"], {"channel": "stable"}),
+            (["props", "latest", "channel", "--json"], "stable"),
+            (["props", "1.0", "--set", "hidden=true", "--json"], {"channel": "stable", "hidden": True}),
+        ],
     )
-    assert result.exit_code == 0, result.output
-    assert "versite" in result.output
-    if shell == "bash":
-        subprocess.run(["bash", "-n"], input=result.output, text=True, check=True)
+    @pytest.mark.parametrize("quiet", [False, True])
+    def test_json_stdout_contains_only_command_result(self, git_repo: Path, args: list[str], expected, quiet: bool) -> None:
+        result = run_cli(git_repo, (["--quiet"] if quiet else []) + args)
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout) == expected
+        if quiet:
+            assert result.stderr == ""
+        else:
+            assert "HEAD is now at" in result.stderr
 
+    def test_empty_deployment_branch_has_clean_json_stdout(self, git_repo: Path) -> None:
+        subprocess.run(["git", "branch", "-D", "gh-pages"], cwd=git_repo, check=True, capture_output=True)
+        result = run_cli(git_repo, ["list", "--json"])
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout) == []
+        assert "HEAD is now at" in result.stderr
 
-@pytest.mark.parametrize("words,index,expected", [
-    ("versite dep", "1", "plain,deploy"),
-    ("versite deploy --site-", "2", "plain,--site-dir"),
-    ("versite deploy 2.0 --alias-type r", "4", "plain,redirect"),
-    ("versite deploy 2.0 --site-dir ", "4", "dir,"),
-    ("versite deploy 2.0 --config-file ", "4", "file,"),
-])
-def test_bash_completion_suggests_commands_options_and_values(tmp_path, monkeypatch, words, index, expected) -> None:
-    monkeypatch.chdir(tmp_path)
-    result = CliRunner().invoke(cli, [], prog_name="versite", env={
-        "_VERSITE_COMPLETE": "bash_complete", "COMP_WORDS": words, "COMP_CWORD": index,
-    })
-    assert result.exit_code == 0, result.output
-    assert expected in result.output.splitlines()
+    @pytest.mark.parametrize("quiet", [False, True])
+    def test_cli_failure_keeps_stdout_empty(self, git_repo: Path, quiet: bool) -> None:
+        result = run_cli(git_repo, (["--quiet"] if quiet else []) + ["list", "missing", "--json"])
+        assert result.returncode == 1
+        assert result.stdout == ""
+        assert "versite:" in result.stderr
+
+    def test_quiet_keeps_git_failure_details(self, git_repo: Path) -> None:
+        result = run_cli(git_repo, ["-q", "props", "1.0", "--set", "hidden=true", "--push"])
+        assert result.returncode == 1
+        assert result.stdout == ""
+        assert "does not appear to be a git repository" in result.stderr
+        assert "versite:" in result.stderr
+        assert "HEAD is now at" not in result.stderr
+
+    def test_quiet_does_not_affect_later_invocations(self, git_repo: Path, capfd) -> None:
+        from versite.cli import main
+
+        assert main(["--quiet", "list"]) == 0
+        quiet = capfd.readouterr()
+        assert json.loads(quiet.out)[0]["version"] == "1.0"
+        assert quiet.err == ""
+        assert main(["list"]) == 0
+        assert "HEAD is now at" in capfd.readouterr().err
