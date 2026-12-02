@@ -70,7 +70,23 @@ class VersionStore:
             if alias in record.aliases:
                 record.aliases = [item for item in record.aliases if item != alias]
 
+    def _validate_paths(self, version: str, aliases: list[str]) -> None:
+        candidates = list(dict.fromkeys([version, *aliases]))
+        existing = [name for record in self.records for name in [record.version, *record.aliases]]
+        identifiers = list(dict.fromkeys([*existing, *candidates]))
+        for candidate in candidates:
+            path = Path(candidate)
+            if not path.parts or path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"unsafe deployment path: {candidate!r}")
+            for identifier in identifiers:
+                if identifier == candidate:
+                    continue
+                other = Path(identifier)
+                if path == other or path in other.parents or other in path.parents:
+                    raise ValueError(f"deployment path {candidate!r} overlaps {identifier!r}")
+
     def upsert(self, version: str, title: str | None = None, aliases: list[str] | None = None) -> VersionRecord:
+        self._validate_paths(version, aliases or [])
         record = next((item for item in self.records if item.version == version), None)
         if record is None:
             record = VersionRecord(version=version, title=version if title is None else title)
