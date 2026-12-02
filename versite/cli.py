@@ -45,18 +45,24 @@ def _property_edits(options):
     ]
 
 
-def common_options(func):
+def repository_options(func):
     for declarations, options in reversed([
         (("--config-file",), {"type": click.Path(dir_okay=False)}),
         (("-r", "--remote"), {}),
         (("-b", "--branch"), {}),
+        (("--fetch",), {"is_flag": True, "default": None, "help": "Fetch the remote deployment branch before synchronization."}),
+        (("--deploy-prefix",), {}),
+        (("--ignore-remote-status",), {"is_flag": True}),
+    ]):
+        func = click.option(*declarations, **options)(func)
+    return func
+
+
+def mutation_options(func):
+    for declarations, options in reversed([
         (("-m", "--message"), {}),
         (("-p", "--push"), {"is_flag": True, "default": None}),
-        (("--fetch",), {"is_flag": True, "default": None, "help": "Fetch the remote deployment branch before synchronization."}),
         (("--allow-empty",), {"is_flag": True}),
-        (("--deploy-prefix",), {}),
-        (("-T", "--template", "redirect_template"), {"type": click.Path(dir_okay=False)}),
-        (("--ignore-remote-status",), {"is_flag": True}),
     ]):
         func = click.option(*declarations, **options)(func)
     return func
@@ -97,7 +103,9 @@ def cli(ctx, quiet):
 @click.option("--alias-type", type=click.Choice(["redirect", "copy", "symlink"]))
 @click.option("-t", "--title", help="Display title for the deployed version.")
 @property_options("prop-")
-@common_options
+@click.option("-T", "--template", "redirect_template", type=click.Path(dir_okay=False))
+@repository_options
+@mutation_options
 def deploy(version, aliases, site_dir, title, **options):
     """Deploy a built site as VERSION and update its ALIASES."""
     config = _load_runtime_config(options)
@@ -110,7 +118,7 @@ def deploy(version, aliases, site_dir, title, **options):
 @cli.command("list")
 @click.argument("identifier", required=False)
 @click.option("--json", "as_json", is_flag=True)
-@common_options
+@repository_options
 def list_command(identifier, as_json, **options):
     """List deployed versions, or inspect a version or alias."""
     return list_versions(_load_runtime_config(options), identifier, as_json=as_json)
@@ -119,7 +127,8 @@ def list_command(identifier, as_json, **options):
 @cli.command("delete")
 @click.argument("identifiers", nargs=-1)
 @click.option("--all", "delete_all", is_flag=True)
-@common_options
+@repository_options
+@mutation_options
 def delete(identifiers, delete_all, **options):
     """Delete versions or aliases from the deployment branch."""
     config = _load_runtime_config(options)
@@ -130,7 +139,9 @@ def delete(identifiers, delete_all, **options):
 @click.argument("identifier")
 @click.argument("aliases", nargs=-1)
 @click.option("--alias-type", type=click.Choice(["redirect", "copy", "symlink"]))
-@common_options
+@click.option("-T", "--template", "redirect_template", type=click.Path(dir_okay=False))
+@repository_options
+@mutation_options
 def alias(identifier, aliases, **options):
     """Assign ALIASES to an existing version."""
     config = _load_runtime_config(options)
@@ -143,7 +154,8 @@ def alias(identifier, aliases, **options):
 @cli.command("retitle")
 @click.argument("identifier")
 @click.argument("title")
-@common_options
+@repository_options
+@mutation_options
 def retitle(identifier, title, **options):
     """Change a deployed version's display title."""
     config = _load_runtime_config(options)
@@ -155,7 +167,8 @@ def retitle(identifier, title, **options):
 @click.argument("prop", required=False)
 @click.option("--json", "as_json", is_flag=True)
 @property_options()
-@common_options
+@repository_options
+@mutation_options
 def props(identifier, prop, as_json, **options):
     """Read or edit a deployed version's properties."""
     config = _load_runtime_config(options)
@@ -168,7 +181,9 @@ def props(identifier, prop, as_json, **options):
 @cli.command("set-default")
 @click.argument("identifier")
 @click.option("--allow-undefined", is_flag=True, help="Allow a target that doesn't exist yet.")
-@common_options
+@click.option("-T", "--template", "redirect_template", type=click.Path(dir_okay=False))
+@repository_options
+@mutation_options
 def default(identifier, allow_undefined, **options):
     """Redirect the site root to a version or alias."""
     config = _load_runtime_config(options)
@@ -178,7 +193,7 @@ def default(identifier, allow_undefined, **options):
 @cli.command("serve")
 @click.option("--host", default="127.0.0.1", show_default=True)
 @click.option("--port", type=int, default=8000, show_default=True)
-@common_options
+@repository_options
 def serve(host, port, **options):
     """Preview all deployed versions locally."""
     return serve_site(_load_runtime_config(options), host=host, port=port)

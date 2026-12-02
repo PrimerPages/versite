@@ -111,70 +111,44 @@ runs:
           echo "versite action requires the 'site-dir' input" >&2
           exit 1
         fi
-        args+=(--site-dir "$VERSITE_SITE_DIR")
+        common_args=()
         if [[ -n "$VERSITE_CONFIG_FILE" ]]; then
-          args+=(--config-file "$VERSITE_CONFIG_FILE")
+          common_args+=(--config-file "$VERSITE_CONFIG_FILE")
         fi
         if [[ -n "$VERSITE_REMOTE" ]]; then
-          args+=(--remote "$VERSITE_REMOTE")
+          common_args+=(--remote "$VERSITE_REMOTE")
         fi
         if [[ -n "$VERSITE_BRANCH" ]]; then
-          args+=(--branch "$VERSITE_BRANCH")
-        fi
-        if [[ -n "$VERSITE_MESSAGE" ]]; then
-          args+=(--message "$VERSITE_MESSAGE")
+          common_args+=(--branch "$VERSITE_BRANCH")
         fi
         if [[ "$VERSITE_FETCH" == "true" ]]; then
-          args+=(--fetch)
+          common_args+=(--fetch)
         fi
         if [[ "$VERSITE_PUSH" == "true" ]]; then
-          args+=(--push)
+          common_args+=(--push)
         fi
         if [[ "$VERSITE_ALLOW_EMPTY" == "true" ]]; then
-          args+=(--allow-empty)
+          common_args+=(--allow-empty)
         fi
         if [[ -n "$VERSITE_DEPLOY_PREFIX" ]]; then
-          args+=(--deploy-prefix "$VERSITE_DEPLOY_PREFIX")
+          common_args+=(--deploy-prefix "$VERSITE_DEPLOY_PREFIX")
+        fi
+        if [[ -n "$VERSITE_REDIRECT_TEMPLATE" ]]; then
+          common_args+=(-T "$VERSITE_REDIRECT_TEMPLATE")
+        fi
+        if [[ "$VERSITE_IGNORE_REMOTE_STATUS" == "true" ]]; then
+          common_args+=(--ignore-remote-status)
+        fi
+
+        args+=(--site-dir "$VERSITE_SITE_DIR" "${common_args[@]}")
+        if [[ -n "$VERSITE_MESSAGE" ]]; then
+          args+=(--message "$VERSITE_MESSAGE")
         fi
         if [[ -n "$VERSITE_ALIAS_TYPE" ]]; then
           args+=(--alias-type "$VERSITE_ALIAS_TYPE")
         fi
-        if [[ -n "$VERSITE_REDIRECT_TEMPLATE" ]]; then
-          args+=(-T "$VERSITE_REDIRECT_TEMPLATE")
-        fi
-        if [[ "$VERSITE_IGNORE_REMOTE_STATUS" == "true" ]]; then
-          args+=(--ignore-remote-status)
-        fi
         versite "${args[@]}"
 
         if [[ -n "$VERSITE_DEFAULT_TO" ]]; then
-          default_args=(set-default "$VERSITE_DEFAULT_TO")
-          if [[ -n "$VERSITE_CONFIG_FILE" ]]; then
-            default_args+=(--config-file "$VERSITE_CONFIG_FILE")
-          fi
-          if [[ -n "$VERSITE_REMOTE" ]]; then
-            default_args+=(--remote "$VERSITE_REMOTE")
-          fi
-          if [[ -n "$VERSITE_BRANCH" ]]; then
-            default_args+=(--branch "$VERSITE_BRANCH")
-          fi
-          if [[ "$VERSITE_FETCH" == "true" ]]; then
-            default_args+=(--fetch)
-          fi
-          if [[ "$VERSITE_PUSH" == "true" ]]; then
-            default_args+=(--push)
-          fi
-          if [[ "$VERSITE_ALLOW_EMPTY" == "true" ]]; then
-            default_args+=(--allow-empty)
-          fi
-          if [[ -n "$VERSITE_DEPLOY_PREFIX" ]]; then
-            default_args+=(--deploy-prefix "$VERSITE_DEPLOY_PREFIX")
-          fi
-          if [[ -n "$VERSITE_REDIRECT_TEMPLATE" ]]; then
-            default_args+=(-T "$VERSITE_REDIRECT_TEMPLATE")
-          fi
-          if [[ "$VERSITE_IGNORE_REMOTE_STATUS" == "true" ]]; then
-            default_args+=(--ignore-remote-status)
-          fi
-          versite "${default_args[@]}"
+          versite set-default "$VERSITE_DEFAULT_TO" "${common_args[@]}"
         fi

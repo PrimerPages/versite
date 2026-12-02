@@ -36,11 +36,11 @@ def test_cli_overrides_deploy_values() -> None:
 def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
     from versite.cli import cli
 
-    command = cli.commands["list"]
+    command = cli.commands["deploy"]
 
     def runtime_config(args):
         from versite.cli import _load_runtime_config
-        with command.make_context("list", args) as ctx:
+        with command.make_context("deploy", ["1.0", *args]) as ctx:
             return _load_runtime_config(ctx.params)
 
     missing = str(tmp_path / "missing.yml")

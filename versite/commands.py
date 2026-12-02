@@ -4,11 +4,12 @@ import json
 import os
 import shutil
 import tempfile
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any
 
 from versite.config import normalize_prefix
-from versite.git_utils import GitError, branch_worktree, commit_all, git_root, push_branch
+from versite.git_utils import branch_worktree, commit_all, git_root, push_branch
 from versite.jsonpath import PropertyPath, parse_assignment, parse_path
 from versite.redirects import write_redirect
 from versite.serve import serve_directory
@@ -17,6 +18,23 @@ from versite.versions import VersionStore
 
 class VersiteError(RuntimeError):
     pass
+
+
+def _deployment_worktree(
+    repo: Path,
+    config: dict[str, Any],
+    *,
+    ignore_remote_status: bool | None = None,
+) -> AbstractContextManager[Path]:
+    if ignore_remote_status is None:
+        ignore_remote_status = config.get("ignore_remote_status", False)
+    return branch_worktree(
+        repo,
+        config["branch"],
+        remote=config["remote"],
+        fetch=config.get("fetch", False),
+        ignore_remote_status=ignore_remote_status,
+    )
 
 
 def _site_root(worktree: Path, deploy_prefix: str) -> Path:
@@ -29,15 +47,12 @@ def _versions_file(worktree: Path, deploy_prefix: str) -> Path:
 
 
 def _identifier_path(worktree: Path, deploy_prefix: str, identifier: str) -> Path:
-    if identifier.startswith("/") or ".." in Path(identifier).parts:
-        raise VersiteError(f"unsafe identifier path: {identifier}")
+    """Locate an identifier already validated by the version store."""
     return _site_root(worktree, deploy_prefix) / identifier
 
 
 def _print(data: Any, as_json: bool = False) -> None:
-    if as_json:
-        print(json.dumps(data, indent=2, sort_keys=True))
-    elif isinstance(data, (dict, list)):
+    if as_json or isinstance(data, (dict, list)):
         print(json.dumps(data, indent=2, sort_keys=True))
     else:
         print(data)
@@ -160,13 +175,7 @@ def _remove_path(path: Path) -> None:
 
 def list_versions(config: dict[str, Any], identifier: str | None = None, as_json: bool = False) -> int:
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
+    with _deployment_worktree(repo, config) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         if identifier is None:
             _print(store.as_list(), as_json)
@@ -196,13 +205,7 @@ def delete_versions(
     if not identifiers and not delete_all:
         raise VersiteError("delete requires identifiers or --all")
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
+    with _deployment_worktree(repo, config) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         if delete_all:
             targets = [record.version for record in list(store.records)]
@@ -240,13 +243,7 @@ def alias_version(
     if not aliases:
         raise VersiteError("alias requires at least one alias")
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
+    with _deployment_worktree(repo, config) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         record = store.get(identifier)
         aliases = [alias for alias in aliases if alias != record.version]
@@ -283,13 +280,7 @@ def retitle_version(
     allow_empty: bool = False,
 ) -> int:
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
+    with _deployment_worktree(repo, config) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         store.retitle(identifier, title)
         _save_store(worktree, config["deploy_prefix"], store)
@@ -359,13 +350,7 @@ def props_version(
         raise VersiteError("use property-editing flags or a positional property, not both")
     operations = _parse_property_edits(edits or [])
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
+    with _deployment_worktree(repo, config) as worktree:
         store = _load_store(worktree, config["deploy_prefix"])
         if not operations:
             value = store.get_properties(identifier) if prop is None else store.get_property(identifier, prop)
@@ -393,19 +378,9 @@ def set_default(
     allow_undefined: bool = False,
 ) -> int:
     repo = git_root()
-    with branch_worktree(
-        repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
-        ignore_remote_status=config.get("ignore_remote_status", False),
-    ) as worktree:
-        if not identifier or identifier == ".":
-            raise VersiteError("default identifier must not be empty or '.'")
-        _identifier_path(worktree, config["deploy_prefix"], identifier)
-        if not allow_undefined:
-            store = _load_store(worktree, config["deploy_prefix"])
-            store.get(identifier)
+    with _deployment_worktree(repo, config) as worktree:
+        store = _load_store(worktree, config["deploy_prefix"])
+        store.validate_identifier(identifier, require_exists=not allow_undefined)
         write_redirect(
             _site_root(worktree, config["deploy_prefix"]) / "index.html",
             f"./{identifier}/",
@@ -419,11 +394,9 @@ def set_default(
 
 def serve_site(config: dict[str, Any], host: str = "127.0.0.1", port: int = 8000) -> int:
     repo = git_root()
-    with branch_worktree(
+    with _deployment_worktree(
         repo,
-        config["branch"],
-        remote=config["remote"],
-        fetch=config.get("fetch", False),
+        config,
         ignore_remote_status=(
             not config.get("fetch", False) or config.get("ignore_remote_status", False)
         ),
@@ -458,21 +431,15 @@ def deploy_version(
     staged_site_dir = _stage_source_site(source_site_dir)
 
     try:
-        with branch_worktree(
-            repo,
-            config["branch"],
-            remote=config["remote"],
-            fetch=config.get("fetch", False),
-            ignore_remote_status=config.get("ignore_remote_status", False),
-        ) as worktree:
+        with _deployment_worktree(repo, config) as worktree:
             site_root = _site_root(worktree, config["deploy_prefix"])
             site_root.mkdir(parents=True, exist_ok=True)
-            version_path = _identifier_path(worktree, config["deploy_prefix"], version)
             store = _load_store(worktree, config["deploy_prefix"])
             existing = store.find(version)
             if title is None:
                 title = existing.title if existing is not None else version
             record = store.upsert(version, title=title, aliases=aliases)
+            version_path = _identifier_path(worktree, config["deploy_prefix"], version)
             _apply_property_edits(store, version, operations)
             _copy_contents(staged_site_dir, version_path)
             for alias in record.aliases:
