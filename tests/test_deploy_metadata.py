@@ -45,8 +45,8 @@ def test_deploy_content_title_and_properties_in_one_commit_and_push(
     monkeypatch.setattr("versite.commands.push_branch", push)
     assert main([
         "deploy", version, "latest", "--site-dir", str(built_site), "--title", title,
-        "--prop-set-all", '{"old":true}', "--prop-set", "temporary=1",
-        "--prop-delete", "old", "--prop-delete-all", "--prop-set", "hidden=false",
+        "--prop-set", "hidden=false", "--prop-delete", "old",
+        "--prop-set-all", '{"old":true}',
         "--prop-set-string", "channel=stable", "--push",
     ]) == 0
 

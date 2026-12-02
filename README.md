@@ -21,6 +21,42 @@ python -m pip install "git+https://github.com/PrimerPages/versite.git"
 versite --help
 ```
 
+## Enable shell completion
+
+Versite can complete command names, options, alias modes, and file or directory
+paths. Enter version identifiers and aliases manually.
+
+Before configuring completion, add versite to your `PATH`. Place the completion
+command after any `PATH` configuration in your shell's configuration file.
+After saving your changes, start a new shell to enable completion.
+
+Each new shell loads completion from the installed version of versite. You don't
+need to regenerate a script after upgrading.
+
+### Bash
+
+Add this line to `~/.bashrc`:
+
+```bash
+eval "$(_VERSITE_COMPLETE=bash_source versite)"
+```
+
+### Zsh
+
+Add this line to `~/.zshrc`:
+
+```zsh
+eval "$(_VERSITE_COMPLETE=zsh_source versite)"
+```
+
+### Fish
+
+Add this line to `~/.config/fish/config.fish`:
+
+```fish
+_VERSITE_COMPLETE=fish_source versite | source
+```
+
 ## Deploy a version
 
 Run these commands from your site's Git repository. The repository must have
@@ -121,7 +157,7 @@ For all available options, run `versite --help` or `versite COMMAND --help`.
 Use `retitle` and `props` to update published metadata without rebuilding the
 site. During deployment, use `--title` and the corresponding property flags:
 `--prop-set`, `--prop-set-string`, `--prop-set-all`, `--prop-delete`, and
-`--prop-delete-all`. The deployment flags use the same values and ordering as
+`--prop-delete-all`. The deployment flags use the same values and rules as
 `props`, with all updates included in the deployment commit.
 
 Store custom metadata, such as support status or release channel, in a version's
@@ -230,8 +266,13 @@ versite props 1.0 --delete-all --push
 Deleting a missing property leaves the other properties unchanged.
 `--delete-all` sets properties to `null`.
 
-You can repeat and combine editing flags. Versite applies them in command-line
-order and creates one commit. Add `--push` to push that commit to your remote.
+You can combine editing flags to update several properties in one commit.
+Versite replaces or clears all properties first, deletes individual properties
+next, and sets individual properties last, regardless of flag placement.
+Add `--push` to push that commit to your remote.
+
+Use at most one `--set-all` or `--delete-all` per command, and edit each property
+path only once. Use separate commands when changes require a particular sequence.
 
 ### Load JSON from a file or CI
 

@@ -56,16 +56,19 @@ def test_shell_can_supply_json_from_files_or_ci_variables(git_repo: Path, source
     assert _properties(git_repo) == value
 
 
-def test_property_edits_apply_in_order_with_one_commit_and_push(git_repo: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("reverse", [False, True])
+def test_property_edits_are_grouped_with_one_commit_and_push(git_repo: Path, monkeypatch, reverse: bool) -> None:
     previous = _git(git_repo, "rev-parse", "gh-pages")
     pushes = []
     monkeypatch.setattr("versite.commands.push_branch", lambda *args: pushes.append(args))
 
-    assert main([
-        "props", "1.0", "--set-all", '{"old": true}',
-        "--set", "temporary=1", "--delete", "old",
-        "--delete-all", "--set", "hidden=false", "--set-string", "label=true", "--push",
-    ]) == 0
+    edits = [
+        ["--set-all", '{"old": true}'], ["--delete", "old"],
+        ["--set", "hidden=false"], ["--set-string", "label=true"],
+    ]
+    if reverse:
+        edits.reverse()
+    assert main(["props", "1.0", *[arg for edit in edits for arg in edit], "--push"]) == 0
 
     assert _properties(git_repo) == {"hidden": False, "label": "true"}
     assert _git(git_repo, "rev-list", "--count", f"{previous}..gh-pages") == "1"
@@ -227,3 +230,33 @@ def test_missing_properties_read_as_null_and_deletion_is_a_no_op(git_repo: Path,
     assert json.loads(capsys.readouterr().out) is None
     assert main(["props", "1.0", "--delete", "missing"]) == 0
     assert _git(git_repo, "rev-parse", "gh-pages") == previous
+
+
+@pytest.mark.parametrize("command", ["props", "deploy"])
+@pytest.mark.parametrize("edits", [
+    ["--set-all", "{}", "--delete-all"],
+    ["--set-all", "{}", "--set-all", "null"],
+    ["--delete-all", "--delete-all"],
+    ["--set", "channel=1", "--set-string", "channel=stable"],
+    ["--set", "channel=1", "--set", '["channel"]=2'],
+    ["--delete", "channel", "--set", 'channel="stable"'],
+    ["--set", "={}", "--delete-all"],
+])
+def test_conflicting_property_edits_do_not_commit_or_push(
+    git_repo: Path, tmp_path: Path, monkeypatch, capsys, command: str, edits: list[str],
+) -> None:
+    previous = _git(git_repo, "rev-parse", "gh-pages")
+    pushes = []
+    monkeypatch.setattr("versite.commands.push_branch", lambda *args: pushes.append(args))
+    if command == "deploy":
+        site = tmp_path / "site"
+        site.mkdir()
+        (site / "index.html").write_text("New site")
+        args = ["deploy", "1.0", "--site-dir", str(site)]
+        edits = [arg.replace("--", "--prop-", 1) if arg.startswith("--") else arg for arg in edits]
+    else:
+        args = ["props", "1.0"]
+    assert main([*args, *edits, "--push"]) == 1
+    assert "once per command" in capsys.readouterr().err
+    assert _git(git_repo, "rev-parse", "gh-pages") == previous
+    assert pushes == []
