@@ -33,7 +33,9 @@ def run_git(
         ["git", *args],
         cwd=cwd or repo,
         check=True,
-        capture_output=capture_output,
+        # Uncaptured Git output is diagnostic; reserve stdout for CLI results.
+        stdout=subprocess.PIPE if capture_output else 2,
+        stderr=subprocess.PIPE if capture_output else None,
         text=True,
     )
 
@@ -140,7 +142,9 @@ def branch_worktree(
             _clear_directory(tempdir)
         yield tempdir
     finally:
-        subprocess.run(["git", "worktree", "remove", "--force", str(tempdir)], cwd=repo_path)
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(tempdir)], cwd=repo_path, stdout=2,
+        )
         shutil.rmtree(tempdir, ignore_errors=True)
 
 

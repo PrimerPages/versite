@@ -143,9 +143,14 @@ versite props 1.0 channel
 versite props 1.0 metadata.supported
 ```
 
-A missing key or out-of-range array index returns `null`. Traversing an
-incompatible value type produces an error. Add `--json` when a script needs a
-scalar result formatted as JSON.
+For scripts, use `--json` to encode property values as JSON. The `list` command
+outputs JSON by default. Command results go to standard output; Git status
+messages and errors go to standard error, so you can redirect results to a file:
+
+```bash
+versite list > versions.json
+versite props 1.0 channel --json > channel.json
+```
 
 ### Set properties
 
