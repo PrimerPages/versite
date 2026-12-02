@@ -86,6 +86,12 @@ class VersionStore:
                     raise ValueError(f"deployment path {candidate!r} overlaps {identifier!r}")
 
     def upsert(self, version: str, title: str | None = None, aliases: list[str] | None = None) -> VersionRecord:
+        alias_owner = next((item for item in self.records if version in item.aliases), None)
+        if alias_owner is not None:
+            raise ValueError(
+                f"version name {version!r} is already an alias of {alias_owner.version!r}; "
+                "delete the alias before deploying it as a version"
+            )
         self._validate_paths(version, aliases or [])
         record = next((item for item in self.records if item.version == version), None)
         if record is None:
