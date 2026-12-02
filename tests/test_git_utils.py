@@ -157,9 +157,10 @@ def test_explicit_fetch_reports_failure(git_repo: Path, tmp_path: Path) -> None:
     assert _git(git_repo, "rev-parse", "gh-pages") == original
 
 
+@pytest.mark.parametrize("quiet", [False, True])
 @pytest.mark.parametrize("first_deployment", [False, True])
 def test_cli_fetch_and_push(
-    git_repo: Path, remote_writer: Path, tmp_path: Path, first_deployment: bool,
+    git_repo: Path, remote_writer: Path, tmp_path: Path, first_deployment: bool, quiet: bool, capfd,
 ) -> None:
     from versite.cli import main
 
@@ -173,7 +174,13 @@ def test_cli_fetch_and_push(
     site.mkdir()
     (site / "index.html").write_text("New version")
 
-    assert main(["deploy", "2.0", "--site-dir", str(site), "--fetch", "--push"]) == 0
+    capfd.readouterr()
+    flags = ["--quiet"] if quiet else []
+    assert main([*flags, "deploy", "2.0", "--site-dir", str(site), "--fetch", "--push"]) == 0
+    output = capfd.readouterr()
+    if quiet:
+        assert output.out == ""
+        assert output.err == ""
     remote = _git(git_repo, "remote", "get-url", "origin")
     assert _git(Path(remote), "show", "gh-pages:2.0/index.html") == "New version"
     if not first_deployment:

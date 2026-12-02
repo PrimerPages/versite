@@ -175,8 +175,9 @@ when accessing existing versions.
 
 Use `versite --version` to check the installed version. To replace mike's
 `generate-completion` command, follow [Enable shell completion](README.md#enable-shell-completion).
-Versite doesn't provide `--quiet` or `--debug`. Check `versite COMMAND --help`
-for the options each command accepts.
+Use `--quiet` or `-q` before the command name to suppress routine Git messages
+while keeping results and errors visible. Versite doesn't provide `--debug`.
+Check `versite COMMAND --help` for the options each command accepts.
 
 ### Update property edits
 

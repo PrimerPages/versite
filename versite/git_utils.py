@@ -2,10 +2,24 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import tempfile
+from collections.abc import Generator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Iterator
+
+
+_quiet_output: ContextVar[bool] = ContextVar("quiet_git_output", default=False)
+
+
+@contextmanager
+def quiet_git_output(enabled: bool = True) -> Generator[None, None, None]:
+    token = _quiet_output.set(enabled)
+    try:
+        yield
+    finally:
+        _quiet_output.reset(token)
 
 
 class GitError(RuntimeError):
@@ -28,16 +42,24 @@ def run_git(
     *args: str,
     cwd: str | Path | None = None,
     capture_output: bool = False,
+    check: bool = True,
 ) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    quiet = _quiet_output.get() and not capture_output
+    capture = capture_output or quiet
+    result = subprocess.run(
         ["git", *args],
         cwd=cwd or repo,
-        check=True,
         # Uncaptured Git output is diagnostic; reserve stdout for CLI results.
-        stdout=subprocess.PIPE if capture_output else 2,
-        stderr=subprocess.PIPE if capture_output else None,
+        stdout=subprocess.PIPE if capture else 2,
+        stderr=subprocess.PIPE if capture else None,
         text=True,
     )
+    if quiet and result.returncode != 0:
+        print(result.stdout or "", end="", file=sys.stderr)
+        print(result.stderr or "", end="", file=sys.stderr)
+    if check:
+        result.check_returncode()
+    return result
 
 
 def ref_exists(repo: str | Path, ref: str) -> bool:
@@ -126,7 +148,7 @@ def branch_worktree(
     ignore_remote_status: bool = False,
     *,
     fetch: bool = False,
-) -> Iterator[Path]:
+) -> Generator[Path, None, None]:
     repo_path = Path(repo)
     ensure_branch_ready(repo_path, branch, remote, ignore_remote_status, fetch=fetch)
     safe_branch = branch.replace("/", "-")
@@ -142,9 +164,7 @@ def branch_worktree(
             _clear_directory(tempdir)
         yield tempdir
     finally:
-        subprocess.run(
-            ["git", "worktree", "remove", "--force", str(tempdir)], cwd=repo_path, stdout=2,
-        )
+        run_git(repo_path, "worktree", "remove", "--force", str(tempdir), check=False)
         shutil.rmtree(tempdir, ignore_errors=True)
 
 
