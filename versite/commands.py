@@ -220,12 +220,12 @@ def delete_versions(
             for alias in aliases:
                 _remove_path(_identifier_path(worktree, config["deploy_prefix"], alias))
         _save_store(worktree, config["deploy_prefix"], store)
-        committed = commit_all(
+        commit_all(
             worktree,
             message or ("Delete all deployed versions" if delete_all else f"Delete {' '.join(targets)}"),
             allow_empty=allow_empty,
         )
-        if push and committed:
+        if push:
             push_branch(worktree, config["remote"], config["branch"])
         return 0 if removed_any else 1
 
@@ -260,12 +260,12 @@ def alias_version(
                 config.get("redirect_template"),
             )
         _save_store(worktree, config["deploy_prefix"], store)
-        committed = commit_all(
+        commit_all(
             worktree,
             message or f"Update aliases for {record.version}",
             allow_empty=allow_empty,
         )
-        if push and committed:
+        if push:
             push_branch(worktree, config["remote"], config["branch"])
     return 0
 
@@ -284,8 +284,8 @@ def retitle_version(
         store = _load_store(worktree, config["deploy_prefix"])
         store.retitle(identifier, title)
         _save_store(worktree, config["deploy_prefix"], store)
-        committed = commit_all(worktree, message or f"Retitle {identifier}", allow_empty=allow_empty)
-        if push and committed:
+        commit_all(worktree, message or f"Retitle {identifier}", allow_empty=allow_empty)
+        if push:
             push_branch(worktree, config["remote"], config["branch"])
     return 0
 
@@ -359,10 +359,10 @@ def props_version(
         record = store.get(identifier)
         _apply_property_edits(store, identifier, operations)
         _save_store(worktree, config["deploy_prefix"], store)
-        committed = commit_all(
+        commit_all(
             worktree, message or f"Update properties for {identifier}", allow_empty=allow_empty,
         )
-        if push and committed:
+        if push:
             push_branch(worktree, config["remote"], config["branch"])
         _print(record.properties, as_json)
     return 0
@@ -386,8 +386,8 @@ def set_default(
             f"./{identifier}/",
             config.get("redirect_template"),
         )
-        committed = commit_all(worktree, message or f"Set default site to {identifier}", allow_empty=allow_empty)
-        if push and committed:
+        commit_all(worktree, message or f"Set default site to {identifier}", allow_empty=allow_empty)
+        if push:
             push_branch(worktree, config["remote"], config["branch"])
     return 0
 
@@ -459,12 +459,12 @@ def deploy_version(
                 config.get("redirect_template"),
             )
             _save_store(worktree, config["deploy_prefix"], store)
-            committed = commit_all(
+            commit_all(
                 worktree,
                 message or f"Deploy {version}",
                 allow_empty=allow_empty,
             )
-            if push and committed:
+            if push:
                 push_branch(worktree, config["remote"], config["branch"])
     finally:
         shutil.rmtree(staged_site_dir.parent, ignore_errors=True)

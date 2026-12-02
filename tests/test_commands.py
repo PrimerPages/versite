@@ -807,6 +807,59 @@ class TestServe:
         assert git(git_repo, "branch", "--show-current") == "main"
 
 
+class TestPublishing:
+    @pytest.mark.parametrize("configured_push", [False, True])
+    @pytest.mark.parametrize("argv", [
+        ["deploy", "2.0"],
+        ["alias", "1.0", "stable"],
+        ["retitle", "1.0", "Supported release"],
+        ["props", "1.0", "--set", "hidden=false"],
+        ["set-default", "latest"],
+    ], ids=["deploy", "alias", "retitle", "props", "set-default"])
+    def test_unchanged_mutation_publishes_pending_commits(
+        self, git_repo: Path, built_site: Path, remote_writer: Path,
+        argv: list[str], configured_push: bool,
+    ) -> None:
+        args = [*argv]
+        if args[0] == "deploy":
+            args += ["--site-dir", str(built_site)]
+        remote = Path(git(git_repo, "remote", "get-url", "origin"))
+        published = git(remote, "rev-parse", "gh-pages")
+        assert main(args) == 0
+        pending = git(git_repo, "rev-parse", "gh-pages")
+        assert pending != published
+        assert git(remote, "rev-parse", "gh-pages") == published
+
+        if configured_push:
+            (git_repo / "versite.yml").write_text("push: true\n")
+        else:
+            args += ["--push"]
+        assert main(args) == 0
+        assert git(git_repo, "rev-parse", "gh-pages") == pending
+        assert git(remote, "rev-parse", "gh-pages") == pending
+
+    def test_failed_push_can_be_retried_without_another_commit(
+        self, git_repo: Path, built_site: Path, remote_writer: Path, tmp_path: Path,
+    ) -> None:
+        remote = Path(git(git_repo, "remote", "get-url", "origin"))
+        published = git(remote, "rev-parse", "gh-pages")
+        git(git_repo, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+        args = ["deploy", "2.0", "--site-dir", str(built_site), "--push"]
+
+        assert main(args) == 1
+        pending = git(git_repo, "rev-parse", "gh-pages")
+        assert pending != published
+        assert git(remote, "rev-parse", "gh-pages") == published
+        # Another failure must still be reported when there is nothing new to commit.
+        assert main(args) == 1
+        assert git(git_repo, "rev-parse", "gh-pages") == pending
+
+        git(git_repo, "remote", "set-url", "origin", str(remote))
+        assert main(args) == 0
+        assert git(git_repo, "rev-parse", "gh-pages") == pending
+        assert git(remote, "rev-parse", "gh-pages") == pending
+
+
 class TestBuilderIndependence:
     def test_non_build_commands_do_not_import_mkdocs(self, git_repo: Path, monkeypatch) -> None:
         original_import = builtins.__import__
