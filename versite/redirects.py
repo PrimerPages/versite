@@ -20,5 +20,8 @@ def render_redirect(href: str, template_path: str | None = None) -> str:
 
 
 def write_redirect(path: Path, href: str, template_path: str | None = None) -> None:
+    content = render_redirect(href, template_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_redirect(href, template_path), encoding="utf-8")
+    if path.is_symlink():
+        path.unlink()
+    path.write_text(content, encoding="utf-8")
