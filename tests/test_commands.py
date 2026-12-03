@@ -729,6 +729,19 @@ class TestProperties:
 
 
 class TestSetDefault:
+    def test_set_default_replaces_root_symlink_and_preserves_version(self, git_repo: Path) -> None:
+        with real_branch_worktree(git_repo, "gh-pages") as worktree:
+            (worktree / "index.html").symlink_to("1.0/index.html")
+            git(worktree, "add", "index.html")
+            git(worktree, "commit", "-m", "Link the root homepage to version 1.0")
+        original = show_file(git_repo, "gh-pages", "1.0/index.html")
+
+        assert main(["set-default", "latest"]) == 0
+
+        assert 'href="./latest/"' in show_file(git_repo, "gh-pages", "index.html")
+        assert git(git_repo, "ls-tree", "gh-pages", "index.html").startswith("100644 blob ")
+        assert show_file(git_repo, "gh-pages", "1.0/index.html") == original
+
     @pytest.mark.parametrize("prefix", ["", "docs", "products/widget/docs"])
     @pytest.mark.parametrize("identifier", ["2.0", "upcoming"])
     def test_configure_default_before_deploying_target(
