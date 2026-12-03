@@ -14,6 +14,20 @@ from tests.helpers import run_cli
 from versite.cli import cli, main
 
 
+def test_missing_explicit_config_stops_before_deployment(tmp_path: Path, monkeypatch, capsys) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    def unexpected_deployment(*args, **kwargs):
+        pytest.fail("Deployment must not run when the requested config is missing")
+
+    monkeypatch.setattr("versite.cli.deploy_version", unexpected_deployment)
+
+    assert main(["deploy", "2.0", "--config-file", "production.yml"]) == 1
+    error = capsys.readouterr().err
+    assert "production.yml" in error
+    assert "No such file" in error
+
+
 class TestHelp:
     def test_help_command(self, capsys) -> None:
         assert main(["--help"]) == 0

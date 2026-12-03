@@ -36,8 +36,6 @@ def load_yaml_config(path: str | Path | None) -> dict[str, Any]:
     if path is None:
         return {}
     config_path = Path(path)
-    if not config_path.exists():
-        return {}
     with config_path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle) or {}
     if not isinstance(data, dict):
@@ -46,8 +44,8 @@ def load_yaml_config(path: str | Path | None) -> dict[str, Any]:
 
 
 def load_config(path: str | Path | None = None) -> tuple[dict[str, Any], Path | None]:
-    config_path = Path(path) if path else Path("versite.yml")
-    if config_path.exists():
+    config_path = Path(path) if path is not None else Path("versite.yml")
+    if path is not None or config_path.exists():
         return deep_merge(DEFAULT_CONFIG, load_yaml_config(config_path)), config_path
     return deepcopy(DEFAULT_CONFIG), None
 
