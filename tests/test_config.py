@@ -23,6 +23,13 @@ def test_load_config_file(tmp_path: Path) -> None:
     assert config["push"] is True
 
 
+@pytest.mark.parametrize("filename", ["missing.yml", "versite.yml"])
+def test_explicit_missing_config_fails(tmp_path: Path, monkeypatch, filename: str) -> None:
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        load_config(filename)
+
+
 def test_cli_overrides_deploy_values() -> None:
     config = apply_cli_overrides(
         DEFAULT_CONFIG,
@@ -35,7 +42,7 @@ def test_cli_overrides_deploy_values() -> None:
     assert config["remote"] == "upstream"
 
 
-def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
+def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path, monkeypatch) -> None:
     from versite.cli import cli
 
     command = cli.commands["deploy"]
@@ -45,8 +52,8 @@ def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
         with command.make_context("deploy", ["1.0", *args]) as ctx:
             return _load_runtime_config(ctx.params)
 
-    missing = str(tmp_path / "missing.yml")
-    defaults = runtime_config(["--config-file", missing])
+    monkeypatch.chdir(tmp_path)
+    defaults = runtime_config([])
     assert defaults["fetch"] is False
     assert defaults["push"] is False
 
@@ -56,7 +63,7 @@ def test_fetch_is_opt_in_and_preserves_configuration(tmp_path: Path) -> None:
     assert configured["fetch"] is True
     assert configured["push"] is False
 
-    explicit = runtime_config(["--config-file", missing, "--fetch", "--push"])
+    explicit = runtime_config(["--config-file", str(path), "--fetch", "--push"])
     assert explicit["fetch"] is True
     assert explicit["push"] is True
 
