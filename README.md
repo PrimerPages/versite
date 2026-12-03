@@ -1,9 +1,8 @@
 # versite
 
-Versite brings [mike](https://github.com/jimporter/mike)-style versioned
-documentation to any static site generator. Build your site with MkDocs,
-Jekyll, or another tool, then use versite to publish versions, manage aliases,
-and choose a default version.
+Versite manages versioned documentation for any static site generator. Build
+your site with MkDocs, Jekyll, or another tool, then use versite to publish
+versions, manage aliases, and choose a default version.
 
 Each version has its own directory in a Git deployment branch, so older
 versions stay available at their existing URLs. Versite manages the built files,
@@ -19,42 +18,6 @@ You need Python 3.10 or later and Git. Install versite from this repository:
 ```bash
 python -m pip install "git+https://github.com/PrimerPages/versite.git"
 versite --help
-```
-
-## Enable shell completion
-
-Versite can complete command names, options, alias modes, and file or directory
-paths. Enter version identifiers and aliases manually.
-
-Before configuring completion, add versite to your `PATH`. Place the completion
-command after any `PATH` configuration in your shell's configuration file.
-After saving your changes, start a new shell to enable completion.
-
-Each new shell loads completion from the installed version of versite. You don't
-need to regenerate a script after upgrading.
-
-### Bash
-
-Add this line to `~/.bashrc`:
-
-```bash
-eval "$(_VERSITE_COMPLETE=bash_source versite)"
-```
-
-### Zsh
-
-Add this line to `~/.zshrc`:
-
-```zsh
-eval "$(_VERSITE_COMPLETE=zsh_source versite)"
-```
-
-### Fish
-
-Add this line to `~/.config/fish/config.fish`:
-
-```fish
-_VERSITE_COMPLETE=fish_source versite | source
 ```
 
 ## Deploy a version
@@ -83,6 +46,10 @@ available under `1.0/`, and `latest/` redirects to that version. Deploying a new
 version preserves the existing versions. Redeploying a version refreshes all
 aliases attached to it, even if you omit those aliases from the command.
 
+If the deployment directory has no `index.html`, versite creates a default
+redirect to the first alias you pass, or to the version if you pass no aliases.
+Later deployments preserve that redirect. Use `set-default` to change it.
+
 To set a display title and properties while deploying, use `--title` and the
 `--prop-*` options:
 
@@ -98,9 +65,8 @@ Versite commits the content, aliases, title, and properties together. Omit the
 metadata options to preserve a version's existing title and properties. New
 versions use their version identifier as the title and start with no properties.
 
-To preview a deployment locally, keep `push: false` in your configuration and
-omit `--push`. Run `versite serve` to preview the local deployment branch at
-`http://127.0.0.1:8000`.
+To deploy locally without publishing, use `--no-push`. Run `versite serve` to
+preview the local deployment branch at `http://127.0.0.1:8000`.
 
 These commands update the deployment branch. Your host serves the files from
 that branch or from a deployment artifact. For GitHub Pages, see
@@ -110,7 +76,8 @@ For build examples, see [Build for versioned URLs](#build-for-versioned-urls).
 
 ## Configure deployments
 
-Create `versite.yml` in your site's repository to set deployment defaults:
+Versite uses the following defaults when there is no `versite.yml` in your
+current directory. To change them, create `versite.yml`:
 
 ```yaml
 remote: origin
@@ -129,7 +96,8 @@ branch named `docs`:
 versite deploy 1.0 --site-dir dist/site --branch docs --push
 ```
 
-Use `--config-file PATH` to read a different configuration file.
+Use `--config-file PATH` to read a different configuration file. If you specify
+a file that doesn't exist, the command fails.
 
 ## Manage versions
 
@@ -149,6 +117,10 @@ version, versite moves that alias to the selected version.
 | Delete a version property. | `versite props 1.0 --delete hidden --push` |
 | Change the default version. | `versite set-default stable --push` |
 | Delete a version or alias. | `versite delete 1.0 --push` |
+| Delete all registered versions and aliases. | `versite delete --all --push` |
+
+`delete --all` preserves other files, including the default redirect, `CNAME`,
+and `.nojekyll`. It succeeds when no versions remain.
 
 For all available options, run `versite --help` or `versite COMMAND --help`.
 
@@ -165,10 +137,9 @@ Command results remain on standard output, and errors remain on standard error.
 ## Edit version properties
 
 Use `retitle` and `props` to update published metadata without rebuilding the
-site. During deployment, use `--title` and the corresponding property flags:
-`--prop-set`, `--prop-set-string`, `--prop-set-all`, `--prop-delete`, and
-`--prop-delete-all`. The deployment flags use the same values and rules as
-`props`, with all updates included in the deployment commit.
+site. To edit properties during deployment, use the corresponding `--prop-*`
+flags: for example, use `deploy --prop-set` instead of `props --set`.
+The same values and editing rules apply.
 
 Store custom metadata, such as support status or release channel, in a version's
 properties. Versite saves properties in `versions.json`; your theme or other
@@ -442,6 +413,29 @@ Each deployment recreates all aliases attached to its version using this mode:
 | `copy` | Copies the version's files into each alias directory. |
 | `symlink` | Creates symbolic links. Use this mode only if your host supports them. |
 
+### Customize redirects
+
+Create an HTML template that uses the Jinja variable `{{ href }}` for the
+redirect destination:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0; url={{ href }}">
+    <title>Redirecting</title>
+  </head>
+  <body>
+    <p><a href="{{ href }}">Continue to the documentation</a></p>
+  </body>
+</html>
+```
+
+Set `redirect_template: redirect.html` in `versite.yml`, or pass
+`--template redirect.html` to `deploy`, `alias`, or `set-default`. The template
+controls the default redirect and aliases that use redirect mode.
+
 ### Version ordering
 
 Version selectors that read `versions.json` use the same order as `versite list`:
@@ -492,6 +486,42 @@ contents:
 - For Actions publishing, package the complete updated deployment branch with
   `actions/upload-pages-artifact` and publish it with `actions/deploy-pages`.
   Include every version, the aliases, and `versions.json` in the artifact.
+
+### Enable shell completion
+
+Versite can complete command names, options, alias modes, and file or directory
+paths. Enter version identifiers and aliases manually.
+
+Before configuring completion, add versite to your `PATH`. Place the completion
+command after any `PATH` configuration in your shell's configuration file.
+After saving your changes, start a new shell to enable completion.
+
+Each new shell loads completion from the installed version of versite. You don't
+need to regenerate a script after upgrading.
+
+#### Bash
+
+Add this line to `~/.bashrc`:
+
+```bash
+eval "$(_VERSITE_COMPLETE=bash_source versite)"
+```
+
+#### Zsh
+
+Add this line to `~/.zshrc`:
+
+```zsh
+eval "$(_VERSITE_COMPLETE=zsh_source versite)"
+```
+
+#### Fish
+
+Add this line to `~/.config/fish/config.fish`:
+
+```fish
+_VERSITE_COMPLETE=fish_source versite | source
+```
 
 ## Contribute
 

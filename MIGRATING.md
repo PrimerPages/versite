@@ -20,14 +20,8 @@ these values with your remote, deployment branch, and version identifier.
 | Command options | Some short options, global options, and local-server options differ. See [Update scripts](#update-scripts). |
 
 Version ordering uses the same comparator and development-version grouping as
-mike. Redeploying a version refreshes its attached aliases. Both tools support
-redirect, copy, and symlink aliases, custom redirect templates, and
-`set-default --allow-undefined`. Use the same title and property flags when
-deploying. Versite commits metadata with the site content. For property-editing
-rules, see [Update scripts](#update-scripts).
-
-For upstream behavior, see [mike's usage documentation](https://github.com/jimporter/mike#usage)
-and [command implementation](https://github.com/jimporter/mike/blob/master/mike/commands.py).
+mike. Redeploying a version refreshes its attached aliases. For command and
+property-editing differences, see [Update scripts](#update-scripts).
 
 ## Prepare the deployment branch
 
@@ -88,9 +82,8 @@ Copy the relevant settings from your MkDocs configuration:
 | `plugins.mike.deploy_prefix` | `deploy_prefix` |
 | `plugins.mike.redirect_template` | `redirect_template` |
 
-Choose `alias_type: redirect` if you want redirects. Versite applies the selected
-mode to all aliases attached to a version when you redeploy that version.
-Versions that you don't redeploy retain their existing alias files.
+When you redeploy a version, versite applies the selected alias mode to all its
+aliases. Versions that you don't redeploy retain their existing alias files.
 
 Keep canonical-URL and version-selector settings in your build or theme
 configuration. Versite doesn't read mike plugin settings such as
@@ -167,7 +160,7 @@ when accessing existing versions.
 | `mike deploy 2.0 --title "Version 2.0"` | `versite deploy 2.0 --site-dir dist/site --title "Version 2.0"` |
 | `mike deploy 2.0 --prop-set hidden=true` | `versite deploy 2.0 --site-dir dist/site --prop-set hidden=true` |
 | `mike props 2.0 --set hidden=true --set-string channel=stable` | Use the same arguments with `versite props`. |
-| `mike props 2.0 --set-all '{"hidden":false}'` | Use the same arguments with `versite props`; any JSON value can replace the properties root. |
+| `mike props 2.0 --set-all '{"hidden":false}'` | Use the same arguments with `versite props`. |
 | `mike props 2.0 --delete hidden --delete-all` | Use `versite props 2.0 --delete-all`; clearing all properties makes individual deletions unnecessary. |
 | `mike list -j` | `versite list --json` |
 | `mike serve --dev-addr 127.0.0.1:9000` | `versite serve --host 127.0.0.1 --port 9000` |
@@ -214,8 +207,8 @@ versite list --json > deployed-versions.json
 
 If a script uses `delete --all`, check which files it expects to remove.
 Versite deletes registered versions and aliases and saves an empty manifest.
-It preserves other
-files, including the default redirect, `CNAME`, and `.nojekyll`. Mike's command
+It preserves other files, including the default redirect, `CNAME`, and `.nojekyll`.
+Repeating the command when no versions remain succeeds. Mike's command
 removes all files in the selected deployment prefix, or the branch root when
 there is no prefix. See [mike's delete implementation](https://github.com/jimporter/mike/blob/master/mike/commands.py#L116-L149).
 
