@@ -211,10 +211,8 @@ def delete_versions(
             targets = [record.version for record in list(store.records)]
         else:
             targets = identifiers
-        removed_any = False
         for identifier in targets:
             version, aliases = store.delete_identifier(identifier)
-            removed_any = True
             if version is not None:
                 _remove_path(_identifier_path(worktree, config["deploy_prefix"], version))
             for alias in aliases:
@@ -227,7 +225,7 @@ def delete_versions(
         )
         if push:
             push_branch(worktree, config["remote"], config["branch"])
-        return 0 if removed_any else 1
+        return 0
 
 
 def alias_version(

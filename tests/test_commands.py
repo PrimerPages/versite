@@ -820,6 +820,27 @@ class TestServe:
         assert git(git_repo, "branch", "--show-current") == "main"
 
 
+class TestDelete:
+    def test_delete_unknown_version_fails_without_changes(self, git_repo: Path, capsys) -> None:
+        previous = git(git_repo, "rev-parse", "gh-pages")
+
+        assert main(["delete", "missing"]) == 1
+
+        assert "unknown version or alias: missing" in capsys.readouterr().err
+        assert git(git_repo, "rev-parse", "gh-pages") == previous
+
+    def test_delete_all_succeeds_when_already_empty(self, git_repo: Path, capsys) -> None:
+        assert main(["delete", "--all"]) == 0
+        previous = git(git_repo, "rev-parse", "gh-pages")
+        capsys.readouterr()
+
+        assert main(["delete", "--all"]) == 0
+
+        assert capsys.readouterr().err == ""
+        assert git(git_repo, "rev-parse", "gh-pages") == previous
+        assert json.loads(show_file(git_repo, "gh-pages", "versions.json")) == []
+
+
 class TestPublishing:
     @pytest.mark.parametrize("configured_push", [False, True])
     @pytest.mark.parametrize("argv", [
@@ -828,7 +849,8 @@ class TestPublishing:
         ["retitle", "1.0", "Supported release"],
         ["props", "1.0", "--set", "hidden=false"],
         ["set-default", "latest"],
-    ], ids=["deploy", "alias", "retitle", "props", "set-default"])
+        ["delete", "--all"],
+    ], ids=["deploy", "alias", "retitle", "props", "set-default", "delete"])
     def test_unchanged_mutation_publishes_pending_commits(
         self, git_repo: Path, built_site: Path, remote_writer: Path,
         argv: list[str], configured_push: bool,
