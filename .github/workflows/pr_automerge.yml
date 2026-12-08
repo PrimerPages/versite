@@ -29,7 +29,7 @@ jobs:
     with:
       pr-number: ${{ github.event.pull_request.number }}
       head-sha: ${{ github.event.pull_request.head.sha }}
-      automerge-mode: poll
+      automerge-mode: native
     secrets:
       token: ${{ github.token }}
 
@@ -45,6 +45,6 @@ jobs:
     cache-mode: read
     uses: athackst/ci/.github/workflows/automerge_sweep.yml@main
     with:
-      automerge-mode: poll
+      automerge-mode: native
     secrets:
       token: ${{ github.token }}
