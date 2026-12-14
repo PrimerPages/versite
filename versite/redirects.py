@@ -8,7 +8,7 @@ from jinja2 import Template
 
 def load_redirect_template(path: str | None = None) -> str:
     if path is None:
-        return resources.files("versite.templates").joinpath("redirect.html").read_text(
+        return resources.files("versite.templates").joinpath("redirect.html.j2").read_text(
             encoding="utf-8"
         )
     return Path(path).read_text(encoding="utf-8")

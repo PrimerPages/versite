@@ -345,7 +345,7 @@ Use `default-to: latest` to make the site's root URL redirect to the current
 
 Omit `fetch` and `push` to use their values from `versite.yml`. Set either input
 to `true` or `false` to override the configuration.
-See the [action inputs](action.yml) for configuration options.
+See the [action inputs](./action.yml) for configuration options.
 
 ## Advanced
 

@@ -78,7 +78,7 @@ group. A title or alias can change independently of the version identifier.
 
 ## Maintain the GitHub action
 
-The composite action in [action.yml](action.yml) installs versite from
+The composite action in [action.yml](./action.yml) installs versite from
 `github.action_path`, configures a Git author, and calls the versite commands.
 Consumers need to check out their site repository before using the action;
 they don't need to check out the versite repository separately.
