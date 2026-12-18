@@ -89,7 +89,7 @@ Keep canonical-URL and version-selector settings in your build or theme
 configuration. Versite doesn't read mike plugin settings such as
 `canonical_version` or install selector assets. A selector can read
 `versions.json`; keep the array order when displaying versions. See
-[Integrate a version selector](CONTRIBUTING.md#integrate-a-version-selector).
+[Integrate a version selector](THEMING.md#integrate-a-version-selector).
 
 ## Build and deploy a version
 

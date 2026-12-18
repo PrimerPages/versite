@@ -10,6 +10,7 @@ redirects, and version metadata independently of your build tool.
 
 For an existing mike deployment, see
 [Migrate from mike to versite](MIGRATING.md).
+For building a version selector, see [Theme integration](THEMING.md).
 
 ## Install versite
 
@@ -345,7 +346,7 @@ Use `default-to: latest` to make the site's root URL redirect to the current
 
 Omit `fetch` and `push` to use their values from `versite.yml`. Set either input
 to `true` or `false` to override the configuration.
-See the [action inputs](action.yml) for configuration options.
+See the [action inputs](./action.yml) for configuration options.
 
 ## Advanced
 
@@ -525,5 +526,5 @@ _VERSITE_COMPLETE=fish_source versite | source
 
 ## Contribute
 
-For development setup, tests, and theme integration details, see
-[Contribute to versite](CONTRIBUTING.md).
+For development setup, tests, and action maintenance, see
+[Contribute to versite](./CONTRIBUTING.md).
