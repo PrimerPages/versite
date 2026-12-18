@@ -10,6 +10,7 @@ redirects, and version metadata independently of your build tool.
 
 For an existing mike deployment, see
 [Migrate from mike to versite](MIGRATING.md).
+For building a version selector, see [Theme integration](THEMING.md).
 
 ## Install versite
 
@@ -525,5 +526,5 @@ _VERSITE_COMPLETE=fish_source versite | source
 
 ## Contribute
 
-For development setup, tests, and theme integration details, see
-[Contribute to versite](CONTRIBUTING.md).
+For development setup, tests, and action maintenance, see
+[Contribute to versite](./CONTRIBUTING.md).

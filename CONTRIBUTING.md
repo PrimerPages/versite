@@ -47,34 +47,11 @@ GitHub action against a local deployment branch without pushing.
 
 ## Update documentation
 
-Keep [README.md](README.md) focused on installing and using versite. Put
-implementation details and contributor instructions in this file. Use the
+Keep [README.md](README.md) focused on installing and using versite. Document
+theme integrations in [THEMING.md](THEMING.md). Put implementation details and
+contributor instructions in this file. Use the
 [Google developer documentation style guide](https://developers.google.com/style),
 including sentence-case headings, active voice, and task-oriented instructions.
-
-## Integrate a version selector
-
-Themes can read `versions.json` from the root of the deployment directory to
-build a version selector. Each entry includes a version identifier, display
-title, aliases, and properties:
-
-```json
-[
-  {
-    "version": "1.0",
-    "title": "Version 1.0",
-    "aliases": ["latest"],
-    "properties": {}
-  }
-]
-```
-
-The `properties` field can contain any JSON value. Check its type before
-reading named properties; the field can also be missing in an imported manifest.
-
-Preserve the array order when you display versions. Versite sorts development
-names above numbered releases and uses `inversion.loose.Version` within each
-group. A title or alias can change independently of the version identifier.
 
 ## Maintain the GitHub action
 
