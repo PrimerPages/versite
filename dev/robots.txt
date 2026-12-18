@@ -1,0 +1,1 @@
+Sitemap: /versite/dev/sitemap.xml

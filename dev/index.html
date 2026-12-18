@@ -1,0 +1,957 @@
+
+<!doctype html>
+<html lang="en" data-color-mode="auto" data-light-theme="light" data-dark-theme="dark" data-baseurl="/versite/dev" data-versioning-enabled="true" data-versions-json="/versite/versions.json" data-versioning-prefix="/versite">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- HTML Meta Tags -->
+  <!-- Begin Jekyll SEO tag v2.9.0 -->
+<title>PrimerPages/versite</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="PrimerPages/versite" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:site_name" content="PrimerPages/versite" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="PrimerPages/versite" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","headline":"PrimerPages/versite","name":"PrimerPages/versite","url":"/versite/dev/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  <link href="/versite/dev/assets/css/theme.css" rel="stylesheet" type="text/css">
+  <link href="/versite/dev/assets/css/style.css" rel="stylesheet" type="text/css">
+  
+  <link rel="icon" type="image/x-icon" href="/versite/dev/assets/img/favicon.ico">
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="/versite/dev/assets/js/theme-toggle.js"></script>
+  <script src="/versite/dev/assets/js/anchor-links.js"></script>
+  <script src="/versite/dev/assets/js/topbar.js"></script>
+  <script src="/versite/dev/assets/js/versioning.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="/versite/dev/assets/js/mermaid.js"></script>
+<style>
+</style>
+
+</head>
+
+
+<body class="min-height-full d-flex flex-column">
+    
+
+<header class="AppHeader position-sticky top-0 z-2 border-bottom topbar">
+    <div class="AppHeader-item d-flex flex-justify-between p-2 flex-items-center mb-2">
+        <div tabindex="-1" class="d-flex flex-1 ml-3" id="github-logo">
+            <a href="/versite/dev/" class="AppHeader-link d-flex flex-items-center no-underline mr-3 h1">
+                <span class="octicon octicon-mark-github-24"></span>
+                <span class="h3 text-semibold mx-3">PrimerPages/versite</span>
+            </a>
+            <span class="d-none d-sm-block flex-content-center ml-2">
+            <details class="version-selector details-reset details-overlay d-none" data-version-selector
+    data-version-unavailable-label="Version info unavailable">
+    <summary class="version-selector__trigger d-flex flex-items-center text-nowrap" aria-haspopup="true">
+        <span class="f6" data-version-current-label></span>
+        <span class="octicon octicon-chevron-down-16 ml-1"></span>
+    </summary>
+    <details-menu class="SelectMenu" role="menu">
+        <div class="SelectMenu-modal">
+            <div class="SelectMenu-header">
+                <div tabindex="-1" class="SelectMenu-title">Versions</div>
+            </div>
+            <div class="SelectMenu-list" data-version-options>
+                <div class="SelectMenu-item color-fg-muted" data-version-loading>Loading versions...</div>
+            </div>
+            <div class="SelectMenu-footer">
+                <div class="ActionList-sectionDivider mt-0 mb-1"></div>
+                <div class="color-fg-muted f6" data-version-status></div>
+            </div>
+        </div>
+    </details-menu>
+</details>
+
+            </span>
+        </div>
+        <div class="AppHeader-item d-flex flex-items-center">
+            <div class="Toggle d-flex flex-items-center">
+    <button id="theme-toggle" class="btn-octicon mr-2 tooltipped tooltipped-sw" aria-label="Color mode" type="button"><span id="theme-icon"
+            class="octicon octicon-moon-24"></span></button>
+</div>
+
+            <div class="AppHeader-item hide-sm">
+                
+
+
+
+<div class="Repo-info">
+    <a href="https://www.github.com/PrimerPages/versite" class="AppHeader-link no-underline tooltipped tooltipped-s" aria-label="Go to repository">
+        <div class="d-flex flex-row flex-justify-center Header-item">
+
+            <div class="mr-2 h2"><span class="octicon octicon-git-branch-24"></span></div>
+            <div>
+                <div>
+                    PrimerPages/versite
+                </div>
+                
+            </div>
+
+        </div>
+    </a>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+    <div class="d-flex flex-items-center">
+    </div>
+</header>
+
+    <div class="d-flex flex-1 flex-column">
+    
+
+
+
+
+
+
+<div class="d-xl-flex">
+    <div class="Layout bgColor-default border-right d-none d-xl-block">
+        <div class="Layout-sidebar position-sticky"
+            style="top: var(--topbar-height, 150px); height: calc(100vh - var(--topbar-height, 150px));"
+            >
+            <nav>
+                
+                <div class="d-none px-4 pb-3 border-bottom d-xl-block"
+                    style="height: calc(38px + 55px);">
+                    <div class="pt-3">
+                        <a class="f6 pl-2 pr-5 ml-n1 pb-1 color-fg-default"
+                            href="/versite/dev/">
+                            <span class="octicon octicon-arrow-left-16 mr-1"></span>
+                            Documentation
+                        </a>
+                    </div>
+                    <h2 class="pt-3">
+                        <div class="d-block pl-1 mb-2 h3 color-fg-default no-underline">
+                            Docs
+                        </div>
+                    </h2>
+                </div>
+                
+                <div class="d-none d-xl-block bg-primary overflow-y-auto flex-shrink-0 pb-3"
+                    style="height: calc(100vh - var(--topbar-height, 150px) - 38px - 55px);">
+                    <div class="pt-3">
+                        
+                        
+
+
+<ul data-overflow-nav class="menu ActionList border-0 ml-3">
+  
+
+
+
+
+
+
+<li class="list-style-none">
+  <a href="/versite/dev/MIGRATING/" class="ActionListItem-label no-underline">
+    <div class="menu-item ActionList-item border-0" >
+      MIGRATING
+    </div>
+  </a>
+</li>
+
+
+
+
+
+
+
+
+<li class="list-style-none">
+  <a href="/versite/dev/THEMING/" class="ActionListItem-label no-underline">
+    <div class="menu-item ActionList-item border-0" >
+      THEMING
+    </div>
+  </a>
+</li>
+
+
+
+</ul>
+
+
+                        
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <div class="container-xl flex-1  p-responsive pb-6">
+        
+        <div class="py-4 d-flex">
+            <div class="d-xl-none">
+                
+                
+
+<script>
+    $(document).ready(function () {
+        const $menu = $("#awesome-nav-menu");
+        const $closeButton = $menu.find(".close-menu");
+
+        if ($menu.length && $closeButton.length) {
+            $closeButton.click(() => $menu.removeAttr("open"));
+        }
+    });
+</script>
+
+<details class="details-reset details-overlay" id="awesome-nav-menu">
+    <summary class="btn btn-invisible" aria-haspopup="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+    </summary>
+    <div class="awesome-nav-menu-drawer position-fixed top-0 left-0 right-0 bottom-0">
+        <button class="awesome-nav-menu-backdrop close-menu position-fixed top-0 left-0 right-0 bottom-0 color-bg-backdrop border-0 p-0 m-0"
+            type="button" aria-label="Close navigation menu"></button>
+        <div class="awesome-nav-menu-panel position-fixed top-0 left-0 bottom-0 color-bg-default border-right d-flex flex-column">
+            <div class="d-flex flex-justify-between flex-items-center p-3 border-bottom">
+                <div tabindex="-1" class="SelectMenu-title">
+                    <a href="/versite/dev/"
+                        class="AppHeader-link d-flex flex-items-center no-underline mr-3">
+                        <span class="h3 color-fg-default text-bold">Documentation</span>
+                    </a>
+                </div>
+                <button class="SelectMenu-closeButton close-menu" type="button">
+                    <span class="octicon octicon-x-16"></span>
+                </button>
+            </div>
+            <div class="SideNav color-bg-default flex-1 overflow-y-auto pl-1">
+                <a href="/versite/dev/" class="SideNav-item border-0" role="menuitem">
+                    Documentation
+                </a>
+                
+
+
+
+
+
+<a href="/versite/dev/MIGRATING/" class="menu-item border-0" role="menuitem" >
+  MIGRATING
+</a>
+
+
+
+
+
+
+
+
+
+<a href="/versite/dev/THEMING/" class="menu-item border-0" role="menuitem" >
+  THEMING
+</a>
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+</details>
+
+                
+            </div>
+            
+            <div class="Breadcrumb d-flex flex-items-center">
+  <nav aria-label="Breadcrumb" class="f5">
+    <ol class="breadcrumb">
+      
+      
+
+      
+        <li class="breadcrumb-item">
+          <a href="/versite/dev/">home</a>
+        </li>
+      
+
+      
+
+      
+
+      
+        
+          
+          
+      
+    </ol>
+  </nav>
+</div>
+
+            
+        </div>
+        <div class="pb-5 p-responsive">
+            <h1 class="border-bottom-0"></h1>
+            <h3 class="f3 color-fg-muted pb-3"></h3>
+        </div>
+        <div class="d-flex flex-wrap-reverse">
+            <div class="col-12 col-md-8 markdown-body p-responsive">
+                <h1 id="versite">versite</h1>
+
+<p>Versite manages versioned documentation for any static site generator. Build
+your site with MkDocs, Jekyll, or another tool, then use versite to publish
+versions, manage aliases, and choose a default version.</p>
+
+<p>Each version has its own directory in a Git deployment branch, so older
+versions stay available at their existing URLs. Versite manages the built files,
+redirects, and version metadata independently of your build tool.</p>
+
+<p>For an existing mike deployment, see
+<a href="/versite/dev/MIGRATING/">Migrate from mike to versite</a>.
+For building a version selector, see <a href="/versite/dev/THEMING/">Theme integration</a>.</p>
+
+<h2 id="install-versite">Install versite</h2>
+
+<p>You need Python 3.10 or later and Git. Install versite from this repository:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip <span class="nb">install</span> <span class="s2">"git+https://github.com/PrimerPages/versite.git"</span>
+versite <span class="nt">--help</span>
+</code></pre></div></div>
+
+<h2 id="deploy-a-version">Deploy a version</h2>
+
+<p>Run these commands from your site’s Git repository. The repository must have
+at least one commit and an <code class="language-plaintext highlighter-rouge">origin</code> remote configured for your deployment
+repository.</p>
+
+<ol>
+  <li>Build your site into a directory such as <code class="language-plaintext highlighter-rouge">dist/site</code>. Configure your site
+generator to use the version’s URL path. For example, version <code class="language-plaintext highlighter-rouge">1.0</code> hosted at
+<code class="language-plaintext highlighter-rouge">https://example.com/project/1.0/</code> needs a base path of <code class="language-plaintext highlighter-rouge">/project/1.0</code>.</li>
+  <li>
+    <p>Deploy the built files and assign the <code class="language-plaintext highlighter-rouge">latest</code> alias:</p>
+
+    <div class="language-bash highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code>versite deploy 1.0 latest <span class="nt">--site-dir</span> dist/site <span class="nt">--push</span>
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p>Set the root URL to redirect to <code class="language-plaintext highlighter-rouge">latest</code>:</p>
+
+    <div class="language-bash highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code>versite set-default latest <span class="nt">--push</span>
+</code></pre></div>    </div>
+  </li>
+</ol>
+
+<p>By default, versite stores the site in the <code class="language-plaintext highlighter-rouge">gh-pages</code> branch. Version <code class="language-plaintext highlighter-rouge">1.0</code> is
+available under <code class="language-plaintext highlighter-rouge">1.0/</code>, and <code class="language-plaintext highlighter-rouge">latest/</code> redirects to that version. Deploying a new
+version preserves the existing versions. Redeploying a version refreshes all
+aliases attached to it, even if you omit those aliases from the command.</p>
+
+<p>If the deployment directory has no <code class="language-plaintext highlighter-rouge">index.html</code>, versite creates a default
+redirect to the first alias you pass, or to the version if you pass no aliases.
+Later deployments preserve that redirect. Use <code class="language-plaintext highlighter-rouge">set-default</code> to change it.</p>
+
+<p>To set a display title and properties while deploying, use <code class="language-plaintext highlighter-rouge">--title</code> and the
+<code class="language-plaintext highlighter-rouge">--prop-*</code> options:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite deploy 1.0 latest <span class="nt">--site-dir</span> dist/site <span class="se">\</span>
+  <span class="nt">--title</span> <span class="s2">"Version 1.0"</span> <span class="se">\</span>
+  <span class="nt">--prop-set</span> <span class="nv">hidden</span><span class="o">=</span><span class="nb">false</span> <span class="se">\</span>
+  <span class="nt">--prop-set-string</span> <span class="nv">channel</span><span class="o">=</span>stable <span class="se">\</span>
+  <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Versite commits the content, aliases, title, and properties together. Omit the
+metadata options to preserve a version’s existing title and properties. New
+versions use their version identifier as the title and start with no properties.</p>
+
+<p>To deploy locally without publishing, use <code class="language-plaintext highlighter-rouge">--no-push</code>. Run <code class="language-plaintext highlighter-rouge">versite serve</code> to
+preview the local deployment branch at <code class="language-plaintext highlighter-rouge">http://127.0.0.1:8000</code>.</p>
+
+<p>These commands update the deployment branch. Your host serves the files from
+that branch or from a deployment artifact. For GitHub Pages, see
+<a href="#publish-with-github-pages">Publish with GitHub Pages</a>.</p>
+
+<p>For build examples, see <a href="#build-for-versioned-urls">Build for versioned URLs</a>.</p>
+
+<h2 id="configure-deployments">Configure deployments</h2>
+
+<p>Versite uses the following defaults when there is no <code class="language-plaintext highlighter-rouge">versite.yml</code> in your
+current directory. To change them, create <code class="language-plaintext highlighter-rouge">versite.yml</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">remote</span><span class="pi">:</span> <span class="s">origin</span>
+<span class="na">branch</span><span class="pi">:</span> <span class="s">gh-pages</span>
+<span class="na">fetch</span><span class="pi">:</span> <span class="kc">false</span>
+<span class="na">push</span><span class="pi">:</span> <span class="kc">false</span>
+<span class="na">alias_type</span><span class="pi">:</span> <span class="s">redirect</span>
+<span class="na">deploy_prefix</span><span class="pi">:</span> <span class="s2">"</span><span class="s">"</span>
+<span class="na">redirect_template</span><span class="pi">:</span> <span class="kc">null</span>
+</code></pre></div></div>
+
+<p>Command-line options override these settings. For example, to deploy to a
+branch named <code class="language-plaintext highlighter-rouge">docs</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite deploy 1.0 <span class="nt">--site-dir</span> dist/site <span class="nt">--branch</span> docs <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--config-file PATH</code> to read a different configuration file. If you specify
+a file that doesn’t exist, the command fails.</p>
+
+<h2 id="manage-versions">Manage versions</h2>
+
+<p>Use a version identifier or one of its aliases to select a published version.
+Add <code class="language-plaintext highlighter-rouge">--push</code> to commands that change the deployment branch when you want to
+push those changes to your remote. If you assign an existing alias to another
+version, versite moves that alias to the selected version.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>List versions and aliases.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite list</code></td>
+    </tr>
+    <tr>
+      <td>Get version metadata as JSON.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite list 1.0 --json</code></td>
+    </tr>
+    <tr>
+      <td>Assign an alias to a version.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite alias 1.0 stable --push</code></td>
+    </tr>
+    <tr>
+      <td>Change a version’s display title.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite retitle 1.0 "Version 1.0" --push</code></td>
+    </tr>
+    <tr>
+      <td>Read a version’s properties.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite props 1.0 --json</code></td>
+    </tr>
+    <tr>
+      <td>Set a version property.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite props 1.0 --set hidden=true --push</code></td>
+    </tr>
+    <tr>
+      <td>Delete a version property.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite props 1.0 --delete hidden --push</code></td>
+    </tr>
+    <tr>
+      <td>Change the default version.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite set-default stable --push</code></td>
+    </tr>
+    <tr>
+      <td>Delete a version or alias.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite delete 1.0 --push</code></td>
+    </tr>
+    <tr>
+      <td>Delete all registered versions and aliases.</td>
+      <td><code class="language-plaintext highlighter-rouge">versite delete --all --push</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">delete --all</code> preserves other files, including the default redirect, <code class="language-plaintext highlighter-rouge">CNAME</code>,
+and <code class="language-plaintext highlighter-rouge">.nojekyll</code>. It succeeds when no versions remain.</p>
+
+<p>For all available options, run <code class="language-plaintext highlighter-rouge">versite --help</code> or <code class="language-plaintext highlighter-rouge">versite COMMAND --help</code>.</p>
+
+<h2 id="suppress-routine-output">Suppress routine output</h2>
+
+<p>Place <code class="language-plaintext highlighter-rouge">--quiet</code> or <code class="language-plaintext highlighter-rouge">-q</code> before the command name to suppress routine Git messages:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite <span class="nt">--quiet</span> props 1.0 channel <span class="nt">--json</span>
+</code></pre></div></div>
+
+<p>Command results remain on standard output, and errors remain on standard error.</p>
+
+<h2 id="edit-version-properties">Edit version properties</h2>
+
+<p>Use <code class="language-plaintext highlighter-rouge">retitle</code> and <code class="language-plaintext highlighter-rouge">props</code> to update published metadata without rebuilding the
+site. To edit properties during deployment, use the corresponding <code class="language-plaintext highlighter-rouge">--prop-*</code>
+flags: for example, use <code class="language-plaintext highlighter-rouge">deploy --prop-set</code> instead of <code class="language-plaintext highlighter-rouge">props --set</code>.
+The same values and editing rules apply.</p>
+
+<p>Store custom metadata, such as support status or release channel, in a version’s
+properties. Versite saves properties in <code class="language-plaintext highlighter-rouge">versions.json</code>; your theme or other
+tools determine how to use them.</p>
+
+<h3 id="read-properties">Read properties</h3>
+
+<p>Read all properties for a version:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0
+</code></pre></div></div>
+
+<p>To read one property, pass its path:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 channel
+versite props 1.0 metadata.supported
+</code></pre></div></div>
+
+<p>For scripts, use <code class="language-plaintext highlighter-rouge">--json</code> to encode property values as JSON. The <code class="language-plaintext highlighter-rouge">list</code> command
+outputs JSON by default. Command results go to standard output; Git status
+messages and errors go to standard error, so you can redirect results to a file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite list <span class="o">&gt;</span> versions.json
+versite props 1.0 channel <span class="nt">--json</span> <span class="o">&gt;</span> channel.json
+</code></pre></div></div>
+
+<h3 id="set-properties">Set properties</h3>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--set</code> for JSON values and <code class="language-plaintext highlighter-rouge">--set-string</code> for literal text:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set</span> <span class="nv">hidden</span><span class="o">=</span><span class="nb">false</span> <span class="nt">--set-string</span> <span class="nv">channel</span><span class="o">=</span>stable <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>JSON values can be objects, arrays, strings, numbers, booleans, or <code class="language-plaintext highlighter-rouge">null</code>.
+For example, store an object in a property named <code class="language-plaintext highlighter-rouge">metadata</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set</span> <span class="s1">'metadata={"supported":true,"channel":"stable"}'</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--set-string label=true</code> to store the string <code class="language-plaintext highlighter-rouge">"true"</code>, or <code class="language-plaintext highlighter-rouge">--set label=true</code>
+to store the boolean <code class="language-plaintext highlighter-rouge">true</code>. <code class="language-plaintext highlighter-rouge">--set</code> preserves properties you don’t specify.</p>
+
+<h3 id="select-nested-properties">Select nested properties</h3>
+
+<p>Use dots to select object fields and brackets to select array items. Array
+indexes start at <code class="language-plaintext highlighter-rouge">0</code>; negative indexes count from the end.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>Selects</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">release.channel</code></td>
+      <td>The <code class="language-plaintext highlighter-rouge">channel</code> field inside <code class="language-plaintext highlighter-rouge">release</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">release["support.status"]</code></td>
+      <td>A field literally named <code class="language-plaintext highlighter-rouge">support.status</code> inside <code class="language-plaintext highlighter-rouge">release</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">links[0]</code></td>
+      <td>The first item in <code class="language-plaintext highlighter-rouge">links</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">links[-1]</code></td>
+      <td>The last item in <code class="language-plaintext highlighter-rouge">links</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[0].channel</code></td>
+      <td>The <code class="language-plaintext highlighter-rouge">channel</code> field in the first item when properties is an array.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Field names can also be quoted after a dot, such as <code class="language-plaintext highlighter-rouge">release."support.status"</code>.
+Quote the complete path or assignment in your shell to preserve brackets and
+embedded quotes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set</span> <span class="s1">'release["support.status"]=true'</span> <span class="nt">--push</span>
+versite props 1.0 <span class="s1">'release["support.status"]'</span> <span class="nt">--json</span>
+</code></pre></div></div>
+
+<p>To insert a value at the beginning or end of an array, use <code class="language-plaintext highlighter-rouge">[head]</code> or <code class="language-plaintext highlighter-rouge">[tail]</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set</span> <span class="s1">'links[tail]="/guide/"'</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Insertion keywords must be the last step in a setting operation. Use a numeric
+index to read or delete an array item. Missing or <code class="language-plaintext highlighter-rouge">null</code> containers are created
+as needed when setting values; incompatible types produce an error.</p>
+
+<h3 id="replace-all-properties">Replace all properties</h3>
+
+<p>Pass a JSON value to <code class="language-plaintext highlighter-rouge">--set-all</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set-all</span> <span class="s1">'{"hidden":false,"channel":"stable"}'</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>This replaces the entire properties value. If you supply an object, any
+properties omitted from that object are removed. You can also replace the value
+with an array, string, number, boolean, or <code class="language-plaintext highlighter-rouge">null</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set-all</span> <span class="s1">'["stable","lts"]'</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<h3 id="delete-properties">Delete properties</h3>
+
+<p>Delete a property with <code class="language-plaintext highlighter-rouge">--delete</code>, or clear all properties with <code class="language-plaintext highlighter-rouge">--delete-all</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--delete</span> hidden <span class="nt">--push</span>
+versite props 1.0 <span class="nt">--delete-all</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Deleting a missing property leaves the other properties unchanged.
+<code class="language-plaintext highlighter-rouge">--delete-all</code> sets properties to <code class="language-plaintext highlighter-rouge">null</code>.</p>
+
+<p>You can combine editing flags to update several properties in one commit.
+Versite replaces or clears all properties first, deletes individual properties
+next, and sets individual properties last, regardless of flag placement.
+Add <code class="language-plaintext highlighter-rouge">--push</code> to push that commit to your remote.</p>
+
+<p>Use at most one <code class="language-plaintext highlighter-rouge">--set-all</code> or <code class="language-plaintext highlighter-rouge">--delete-all</code> per command, and edit each property
+path only once. Use separate commands when changes require a particular sequence.</p>
+
+<h3 id="load-json-from-a-file-or-ci">Load JSON from a file or CI</h3>
+
+<p>In Bash, use quoted command substitution to read a settings file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set-all</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">cat </span>properties.json<span class="si">)</span><span class="s2">"</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>The file must contain valid JSON. To load its contents into one property
+instead, use <code class="language-plaintext highlighter-rouge">--set "metadata=$(cat properties.json)"</code>.</p>
+
+<p>If your CI workflow stores JSON in the <code class="language-plaintext highlighter-rouge">PROPERTIES_JSON</code> environment variable,
+pass the quoted variable:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set-all</span> <span class="s2">"</span><span class="nv">$PROPERTIES_JSON</span><span class="s2">"</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>To generate JSON from other values, use a tool such as <code class="language-plaintext highlighter-rouge">jq</code>. This example stores
+the value of the <code class="language-plaintext highlighter-rouge">CHANNEL</code> environment variable as a string:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite props 1.0 <span class="nt">--set-all</span> <span class="s2">"</span><span class="si">$(</span>jq <span class="nt">-n</span> <span class="nt">--arg</span> channel <span class="s2">"</span><span class="nv">$CHANNEL</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="s1">'{channel: $channel, supported: true}'</span><span class="si">)</span><span class="s2">"</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Versite validates JSON arguments before updating the version’s properties.</p>
+
+<h2 id="use-the-github-action">Use the GitHub action</h2>
+
+<p>Use the action after you build your site. This Jekyll workflow builds a version
+and pushes the result to <code class="language-plaintext highlighter-rouge">gh-pages</code>. Configure your hosting service separately
+to publish the branch contents.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">Site</span>
+
+<span class="na">on</span><span class="pi">:</span>
+  <span class="na">workflow_dispatch</span><span class="pi">:</span>
+    <span class="na">inputs</span><span class="pi">:</span>
+      <span class="na">version</span><span class="pi">:</span>
+        <span class="na">description</span><span class="pi">:</span> <span class="s">Version identifier to publish</span>
+        <span class="na">required</span><span class="pi">:</span> <span class="kc">true</span>
+        <span class="na">type</span><span class="pi">:</span> <span class="s">string</span>
+
+<span class="na">permissions</span><span class="pi">:</span>
+  <span class="na">contents</span><span class="pi">:</span> <span class="s">write</span>
+
+<span class="na">jobs</span><span class="pi">:</span>
+  <span class="na">site</span><span class="pi">:</span>
+    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
+    <span class="na">steps</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v7</span>
+        <span class="na">with</span><span class="pi">:</span>
+          <span class="na">fetch-depth</span><span class="pi">:</span> <span class="m">0</span>
+
+      <span class="pi">-</span> <span class="na">uses</span><span class="pi">:</span> <span class="s">ruby/setup-ruby@v1</span>
+        <span class="na">with</span><span class="pi">:</span>
+          <span class="na">ruby-version</span><span class="pi">:</span> <span class="s2">"</span><span class="s">3.3"</span>
+          <span class="na">bundler-cache</span><span class="pi">:</span> <span class="kc">true</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Build site</span>
+        <span class="na">env</span><span class="pi">:</span>
+          <span class="na">VERSION</span><span class="pi">:</span> <span class="s">$</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">bundle exec jekyll build \</span>
+            <span class="s">--destination _site \</span>
+            <span class="s">--baseurl "/$VERSION"</span>
+
+      <span class="pi">-</span> <span class="na">uses</span><span class="pi">:</span> <span class="s">PrimerPages/versite@main</span>
+        <span class="na">with</span><span class="pi">:</span>
+          <span class="na">version</span><span class="pi">:</span> <span class="s">$</span>
+          <span class="na">aliases</span><span class="pi">:</span> <span class="s">latest</span>
+          <span class="na">default-to</span><span class="pi">:</span> <span class="s">latest</span>
+          <span class="na">site-dir</span><span class="pi">:</span> <span class="s">_site</span>
+          <span class="na">branch</span><span class="pi">:</span> <span class="s">gh-pages</span>
+          <span class="na">fetch</span><span class="pi">:</span> <span class="kc">true</span>
+          <span class="na">push</span><span class="pi">:</span> <span class="kc">true</span>
+</code></pre></div></div>
+
+<p>The example assumes your site is hosted at the domain root. If you host it under
+a repository path, include that path in <code class="language-plaintext highlighter-rouge">--baseurl</code>, such as
+<code class="language-plaintext highlighter-rouge">"/my-project/$VERSION"</code>.</p>
+
+<p>Use <code class="language-plaintext highlighter-rouge">default-to: latest</code> to make the site’s root URL redirect to the current
+<code class="language-plaintext highlighter-rouge">latest</code> alias. With <code class="language-plaintext highlighter-rouge">deploy-prefix: docs</code>, this redirects <code class="language-plaintext highlighter-rouge">docs/</code> to
+<code class="language-plaintext highlighter-rouge">docs/latest/</code>. Omit <code class="language-plaintext highlighter-rouge">default-to</code> to preserve an existing default redirect.</p>
+
+<p>Omit <code class="language-plaintext highlighter-rouge">fetch</code> and <code class="language-plaintext highlighter-rouge">push</code> to use their values from <code class="language-plaintext highlighter-rouge">versite.yml</code>. Set either input
+to <code class="language-plaintext highlighter-rouge">true</code> or <code class="language-plaintext highlighter-rouge">false</code> to override the configuration.
+See the <a href="https://raw.githubusercontent.com/PrimerPages/versite/5ba24578ffe2a79e3bc7d8c10a04fb55ffe9310a/action.yml">action inputs</a> for configuration options.</p>
+
+<h2 id="advanced">Advanced</h2>
+
+<h3 id="build-for-versioned-urls">Build for versioned URLs</h3>
+
+<p>Configure generated links for the location where you publish each version.
+Versite preserves the URLs in your built files.</p>
+
+<p>For MkDocs, read the version’s published URL from an
+<a href="https://www.mkdocs.org/user-guide/configuration/#environment-variables">environment variable</a>
+in <code class="language-plaintext highlighter-rouge">mkdocs.yml</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">site_url</span><span class="pi">:</span> <span class="kt">!ENV</span> <span class="s">VERSITE_SITE_URL</span>
+</code></pre></div></div>
+
+<p>Set that variable when you build, then deploy the result:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">VERSION</span><span class="o">=</span>1.0
+<span class="nv">VERSITE_SITE_URL</span><span class="o">=</span><span class="s2">"https://example.com/project/</span><span class="nv">$VERSION</span><span class="s2">/"</span> <span class="se">\</span>
+  mkdocs build <span class="nt">--clean</span> <span class="nt">--site-dir</span> dist/site
+versite deploy <span class="s2">"</span><span class="nv">$VERSION</span><span class="s2">"</span> latest <span class="nt">--site-dir</span> dist/site <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>For Jekyll, set the base path when you build:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">VERSION</span><span class="o">=</span>1.0
+bundle <span class="nb">exec </span>jekyll build <span class="nt">--destination</span> dist/site <span class="nt">--baseurl</span> <span class="s2">"/</span><span class="nv">$VERSION</span><span class="s2">"</span>
+versite deploy <span class="s2">"</span><span class="nv">$VERSION</span><span class="s2">"</span> latest <span class="nt">--site-dir</span> dist/site <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>Include any repository or hosting prefix in the base path. The <code class="language-plaintext highlighter-rouge">deploy_prefix</code>
+setting controls the directory inside the deployment branch; configure your
+site generator’s URLs separately.</p>
+
+<p>With <code class="language-plaintext highlighter-rouge">deploy_prefix: docs</code>, the default redirect lives at <code class="language-plaintext highlighter-rouge">docs/index.html</code>.
+Running <code class="language-plaintext highlighter-rouge">versite set-default latest</code> redirects <code class="language-plaintext highlighter-rouge">docs/</code> to <code class="language-plaintext highlighter-rouge">docs/latest/</code> and
+leaves the branch’s root <code class="language-plaintext highlighter-rouge">index.html</code> unchanged. Each deployment prefix has
+its own version metadata and default redirect.</p>
+
+<h3 id="set-a-default-before-deployment">Set a default before deployment</h3>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--allow-undefined</code> to configure the default redirect before you deploy its
+target version or alias:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite set-default latest <span class="nt">--allow-undefined</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>This creates a redirect to <code class="language-plaintext highlighter-rouge">latest/</code> without creating a version or alias. The
+destination is available after you deploy a version with the <code class="language-plaintext highlighter-rouge">latest</code> alias.
+Without <code class="language-plaintext highlighter-rouge">--allow-undefined</code>, the target must already exist.</p>
+
+<h3 id="choose-an-alias-mode">Choose an alias mode</h3>
+
+<p>Set <code class="language-plaintext highlighter-rouge">alias_type</code> in <code class="language-plaintext highlighter-rouge">versite.yml</code> to choose how aliases work. Override it with
+<code class="language-plaintext highlighter-rouge">--alias-type</code> on <code class="language-plaintext highlighter-rouge">deploy</code> or <code class="language-plaintext highlighter-rouge">alias</code>, or with the action’s <code class="language-plaintext highlighter-rouge">alias-type</code> input.
+Each deployment recreates all aliases attached to its version using this mode:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">redirect</code></td>
+      <td>Creates HTML redirects to the version. This is the default and works with GitHub Pages.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copy</code></td>
+      <td>Copies the version’s files into each alias directory.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">symlink</code></td>
+      <td>Creates symbolic links. Use this mode only if your host supports them.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="customize-redirects">Customize redirects</h3>
+
+<p>Create an HTML template that uses the Jinja variable `` for the
+redirect destination:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!doctype html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">lang=</span><span class="s">"en"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"utf-8"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">http-equiv=</span><span class="s">"refresh"</span> <span class="na">content=</span><span class="s">"0; url="</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;title&gt;</span>Redirecting<span class="nt">&lt;/title&gt;</span>
+  <span class="nt">&lt;/head&gt;</span>
+  <span class="nt">&lt;body&gt;</span>
+    <span class="nt">&lt;p&gt;&lt;a</span> <span class="na">href=</span><span class="s">""</span><span class="nt">&gt;</span>Continue to the documentation<span class="nt">&lt;/a&gt;&lt;/p&gt;</span>
+  <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>Set <code class="language-plaintext highlighter-rouge">redirect_template: redirect.html</code> in <code class="language-plaintext highlighter-rouge">versite.yml</code>, or pass
+<code class="language-plaintext highlighter-rouge">--template redirect.html</code> to <code class="language-plaintext highlighter-rouge">deploy</code>, <code class="language-plaintext highlighter-rouge">alias</code>, or <code class="language-plaintext highlighter-rouge">set-default</code>. The template
+controls the default redirect and aliases that use redirect mode.</p>
+
+<h3 id="version-ordering">Version ordering</h3>
+
+<p>Version selectors that read <code class="language-plaintext highlighter-rouge">versions.json</code> use the same order as <code class="language-plaintext highlighter-rouge">versite list</code>:</p>
+
+<ul>
+  <li>Development names such as <code class="language-plaintext highlighter-rouge">dev</code>, <code class="language-plaintext highlighter-rouge">devel</code>, and <code class="language-plaintext highlighter-rouge">nightly</code> appear above numbered versions.</li>
+  <li>Within each group, versions sort from newest to oldest using their version
+identifiers.</li>
+  <li>Comparisons use the version identifier as written, including any <code class="language-plaintext highlighter-rouge">v</code> prefix.
+Use a consistent prefix to keep numbered versions in the order you expect.</li>
+</ul>
+
+<p>Changing a display title or alias doesn’t change the sort order. Existing
+entries are sorted the next time you deploy or update version metadata.</p>
+
+<h3 id="synchronize-the-deployment-branch">Synchronize the deployment branch</h3>
+
+<p>By default, versite checks the local deployment branch against the cached remote
+tracking branch without contacting the remote. Use <code class="language-plaintext highlighter-rouge">--fetch</code> to refresh that
+tracking branch before checking it, and <code class="language-plaintext highlighter-rouge">--push</code> to publish the resulting commits:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>versite deploy 2.0 latest <span class="nt">--site-dir</span> _site <span class="nt">--fetch</span> <span class="nt">--push</span>
+</code></pre></div></div>
+
+<p>The flags are independent. <code class="language-plaintext highlighter-rouge">--fetch</code> alone updates remote tracking information
+and prepares the local deployment. <code class="language-plaintext highlighter-rouge">--push</code> alone publishes without fetching
+first. To enable either behavior by default, set <code class="language-plaintext highlighter-rouge">fetch: true</code> or <code class="language-plaintext highlighter-rouge">push: true</code>
+in <code class="language-plaintext highlighter-rouge">versite.yml</code>. Use <code class="language-plaintext highlighter-rouge">--no-fetch</code> or <code class="language-plaintext highlighter-rouge">--no-push</code> to override an enabled default.
+The GitHub Action accepts matching <code class="language-plaintext highlighter-rouge">fetch</code> and <code class="language-plaintext highlighter-rouge">push</code> inputs.</p>
+
+<p>If the local deployment branch is behind the tracking branch, versite advances
+it with a fast-forward. Local commits are preserved. If the histories have
+diverged, resolve the divergence before deploying again. An explicit fetch
+failure stops the command, except when the remote deployment branch doesn’t
+exist yet.</p>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--ignore-remote-status</code> to skip synchronization and divergence checks. It
+doesn’t skip an explicit <code class="language-plaintext highlighter-rouge">--fetch</code>, force a push, or resolve diverged histories.</p>
+
+<h3 id="publish-with-github-pages">Publish with GitHub Pages</h3>
+
+<p>Versite updates the deployment branch. Choose how GitHub Pages publishes its
+contents:</p>
+
+<ul>
+  <li>For branch publishing, select <code class="language-plaintext highlighter-rouge">gh-pages</code> as the source in your repository’s
+Pages settings. Pushes authenticated with <code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> don’t trigger Pages
+builds; use a suitable personal access token or GitHub App token if you need
+the push to trigger publishing.</li>
+  <li>For Actions publishing, package the complete updated deployment branch with
+<code class="language-plaintext highlighter-rouge">actions/upload-pages-artifact</code> and publish it with <code class="language-plaintext highlighter-rouge">actions/deploy-pages</code>.
+Include every version, the aliases, and <code class="language-plaintext highlighter-rouge">versions.json</code> in the artifact.</li>
+</ul>
+
+<h3 id="enable-shell-completion">Enable shell completion</h3>
+
+<p>Versite can complete command names, options, alias modes, and file or directory
+paths. Enter version identifiers and aliases manually.</p>
+
+<p>Before configuring completion, add versite to your <code class="language-plaintext highlighter-rouge">PATH</code>. Place the completion
+command after any <code class="language-plaintext highlighter-rouge">PATH</code> configuration in your shell’s configuration file.
+After saving your changes, start a new shell to enable completion.</p>
+
+<p>Each new shell loads completion from the installed version of versite. You don’t
+need to regenerate a script after upgrading.</p>
+
+<h4 id="bash">Bash</h4>
+
+<p>Add this line to <code class="language-plaintext highlighter-rouge">~/.bashrc</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">eval</span> <span class="s2">"</span><span class="si">$(</span><span class="nv">_VERSITE_COMPLETE</span><span class="o">=</span>bash_source versite<span class="si">)</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<h4 id="zsh">Zsh</h4>
+
+<p>Add this line to <code class="language-plaintext highlighter-rouge">~/.zshrc</code>:</p>
+
+<div class="language-zsh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">eval</span> <span class="s2">"</span><span class="si">$(</span><span class="nv">_VERSITE_COMPLETE</span><span class="o">=</span>zsh_source versite<span class="si">)</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<h4 id="fish">Fish</h4>
+
+<p>Add this line to <code class="language-plaintext highlighter-rouge">~/.config/fish/config.fish</code>:</p>
+
+<pre><code class="language-fish">_VERSITE_COMPLETE=fish_source versite | source
+</code></pre>
+
+<h2 id="contribute">Contribute</h2>
+
+<p>For development setup, tests, and action maintenance, see
+<a href="https://raw.githubusercontent.com/PrimerPages/versite/5ba24578ffe2a79e3bc7d8c10a04fb55ffe9310a/CONTRIBUTING.md">Contribute to versite</a>.</p>
+
+
+                <!-- Pagination links -->
+                <div class="paginate-container py-3">
+                    <div role="navigation" aria-label="Pagination" class="d-inline-block pagination">
+                        
+                        
+                        <span class="previous_page disabled" aria-disabled="true">Previous</span>
+                        
+
+                        
+                        <a class="next_page" rel="next" href="/versite/dev/MIGRATING/"
+                            aria-disabled="false">MIGRATING</a>
+                        
+                        
+                    </div>
+                </div>
+
+                <!-- Edit link -->
+                
+                <div class="doc-footer border-top my-8 py-5">
+                    <a href="https://www.github.com/PrimerPages/versite/edit/main//README.md">
+                        <span class="octicon octicon-pencil-16"></span>
+                        Edit this page</a>
+                </div>
+                
+            </div>
+            <div class="col-12 col-md-4 markdown-body">
+                
+                
+                <div class="position-sticky top-12 ml-5 pb-5">
+                    <h4 class="ml-3 mb-1">In this article</h4>
+                    <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h1"><a href="#versite">versite</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#install-versite">Install versite</a></li>
+<li class="toc-entry toc-h2"><a href="#deploy-a-version">Deploy a version</a></li>
+<li class="toc-entry toc-h2"><a href="#configure-deployments">Configure deployments</a></li>
+<li class="toc-entry toc-h2"><a href="#manage-versions">Manage versions</a></li>
+<li class="toc-entry toc-h2"><a href="#suppress-routine-output">Suppress routine output</a></li>
+<li class="toc-entry toc-h2"><a href="#edit-version-properties">Edit version properties</a></li>
+<li class="toc-entry toc-h2"><a href="#use-the-github-action">Use the GitHub action</a></li>
+<li class="toc-entry toc-h2"><a href="#advanced">Advanced</a></li>
+<li class="toc-entry toc-h2"><a href="#contribute">Contribute</a></li>
+</ul>
+</li>
+</ul>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+    </div><footer>
+   <div class="footer py-3 color-bg-subtle border-top">
+        <div class="container-xl p-responsive-blog f6 py-4 d-sm-flex flex-justify-between flex-row-reverse flex-items-center">
+            <div class="flex-1"></div>
+            <div class="flex-0 mx-auto px-4">
+                <div>Made with <a href="https://www.primerpages.com">PrimerPages</a></div>
+            </div>
+        </div>
+   </div>
+</footer>
+
+</body>
+
+</html>
